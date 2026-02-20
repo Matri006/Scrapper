@@ -1,6 +1,7 @@
 package backend.academy.linktracker.bot.services;
 
 import com.pengrad.telegrambot.TelegramBot;
+import com.pengrad.telegrambot.TelegramException;
 import com.pengrad.telegrambot.UpdatesListener;
 import com.pengrad.telegrambot.model.BotCommand;
 import com.pengrad.telegrambot.model.Update;
@@ -12,89 +13,110 @@ import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import java.lang.reflect.Array;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class TelegramService {
     private final TelegramBot telegramBot;
-    private List<BotCommand> botCommands;
+    private static final String DEFAULT_RESPONSE = "Такой команды не существует!\n" + "Пожалуйста, повторите запрос";
 
     @PostConstruct
-    public void init(){ //todo отрефакторить этот метод
-        initCommands();
+    public void init(){
         setBotCommands();
+        startListening();
+        log.info("Бот запущен");
+    }
+
+    private void startListening(){
         telegramBot.setUpdatesListener(updates -> {
             for(Update update: updates){
+                if (update.message() == null) {
+                    log.debug("Пропущено обновление {} - нет сообщения", update.updateId());
+                    continue;
+                }
                 if(update.message() != null && update.message().text() != null){
                     Long chatId = update.message().chat().id();
                     String cmdText = update.message().text().trim();
-                    //todo логи
-                    handleCommand(chatId, cmdText);
+                    Commands command = Commands.fromCommand(cmdText);
+                    log.info("Получено сообщение от chatId={}: '{}'", chatId, cmdText);
+                    handleMessage(chatId, command);
                 }
             }
             return UpdatesListener.CONFIRMED_UPDATES_ALL;
+        }, e -> {
+            log.error("Ошибка при получении обновлений");
         });
-        //todo логи
+    }
+    private void handleMessage(Long chatId, Commands command){
+        if (command == null) {
+            log.warn("Неизвестная команда от chatId={}: '{}'", chatId, command);
+            handleDefaultCommand(chatId);
+            return;
+        } else {
+            log.debug("Обработка сообщения от chatId={}: '{}'", chatId, command);
+            handleCommand(chatId, command);
+        }
     }
 
-    private void handleCommand(Long chatId, String command){
-        switch (command.toLowerCase()){
-            case "/start":
+    private void handleCommand(Long chatId, Commands command){
+        switch (command){
+            case START:
                 handleStartCommand(chatId);
                 break;
-            case "/help":
+            case HELP:
                 handleHelpCommand(chatId);
                 break;
             default:
+                log.info("Получена неизвестная команда от chatId={}", chatId);
                 handleDefaultCommand(chatId);
-
         }
     }
 
     private void handleStartCommand(Long chatId){
-        String msg = "Привет" + "!\n Я бот, который отслеживает изменения на веб-страницах и оперативно информирует пользователя";
+        String msg = Responses.START_RESPONSE.getAnswer();
         sendMsg(chatId, msg);
     }
     private void sendMsg(Long chatId, String msg){
         SendMessage request = new SendMessage(chatId, msg);
-        telegramBot.execute(request);
+        try{
+            telegramBot.execute(request);
+            log.debug("Сообщение успешно отправлено в чат {}", chatId);
+        } catch (Exception e){
+            log.error("Ошибка при отправке сообщения в чат {}: {}", chatId, e.getMessage());
+        }
     }
-    private void handleHelpCommand(Long chatId){ //todo перенести команды и их описания куда нить
-        String msg = "Список команд:\n" +
-            "/start - начало общения\n" +
-            "/help - помощь";
+    private void handleHelpCommand(Long chatId){
+        String msg = Responses.HELP_RESPONSE.getAnswer();
         sendMsg(chatId, msg);
     }
     private void handleDefaultCommand(Long chatId){
-        String msg = "Такой команды не существует!\n" +
-            "Пожалуйста, повторите запрос";
-        sendMsg(chatId, msg);
+        sendMsg(chatId, DEFAULT_RESPONSE);
     }
 
-    private void initCommands(){
-        botCommands = new ArrayList<>();
-        botCommands.add(new BotCommand("start", "description")); //todo auto
-        botCommands.add(new BotCommand("help", "description"));
-
-    }
     private void setBotCommands(){
-        try{
-            executeSetBotCommands();
-        } catch (Exception e) {
-            //todo логи
-        }
+            BotCommand[] commands = getAllCommands().toArray(BotCommand[]::new);
+            SetMyCommands setMyCommands = new SetMyCommands(commands);
+            setMyCommands.scope(new BotCommandScopeDefault());
+            BaseResponse response = telegramBot.execute(setMyCommands);
+            if (response.isOk()) {
+                log.debug("Команды бота успешно установлены ({} команд)", commands.length);
+            } else {
+                log.error("Ошибка при установке команд. Код ошибки: {}", response.errorCode());
+            }
     }
-
-    private void executeSetBotCommands(){
-        SetMyCommands setMyCommands = new SetMyCommands(
-            botCommands.toArray(new BotCommand[0])
-        );
-        setMyCommands.scope(new BotCommandScopeDefault());
-        BaseResponse response = telegramBot.execute(setMyCommands);
-        //todo логи
-    }
+     private List<BotCommand> getAllCommands(){
+        return Arrays.stream(Commands.values())
+            .map(cmd -> new BotCommand(
+                cmd.getCommandWithoutSlash(),
+                cmd.getDescription()
+            ))
+            .collect(Collectors.toList());
+     }
 
 }
