@@ -1,12 +1,14 @@
 package backend.academy.linktracker.bot;
 
 import com.redis.testcontainers.RedisContainer;
+import org.junit.jupiter.api.Disabled;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 @TestConfiguration(proxyBeanMethods = false)
+@Disabled
 class TestcontainersConfiguration {
 
     // Uncomment to start PostgreSQLContainer
