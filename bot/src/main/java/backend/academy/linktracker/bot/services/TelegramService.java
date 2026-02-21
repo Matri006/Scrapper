@@ -56,7 +56,7 @@ public class TelegramService {
     public void handleMessage(Long chatId, Commands command) {
         if (command == null) {
             log.warn("Неизвестная команда от chatId={}: '{}'", chatId, command);
-            handleDefaultCommand(chatId);
+            sendMsg(chatId, DEFAULT_RESPONSE);
             return;
         } else {
             log.debug("Обработка сообщения от chatId={}: '{}'", chatId, command);
@@ -64,22 +64,19 @@ public class TelegramService {
         }
     }
 
-    private void handleCommand(Long chatId, Commands command) {
+    public void handleCommand(Long chatId, Commands command) {
+        String msg = null;
         switch (command) {
             case START:
-                handleStartCommand(chatId);
+                msg = Responses.START_RESPONSE.getAnswer();
                 break;
             case HELP:
-                handleHelpCommand(chatId);
+                msg = Responses.HELP_RESPONSE.getAnswer();
                 break;
             default:
+                msg = DEFAULT_RESPONSE;
                 log.info("Получена неизвестная команда от chatId={}", chatId);
-                handleDefaultCommand(chatId);
         }
-    }
-
-    public void handleStartCommand(Long chatId) {
-        String msg = Responses.START_RESPONSE.getAnswer();
         sendMsg(chatId, msg);
     }
 
@@ -91,15 +88,6 @@ public class TelegramService {
         } catch (Exception e) {
             log.error("Ошибка при отправке сообщения в чат {}: {}", chatId, e.getMessage());
         }
-    }
-
-    public void handleHelpCommand(Long chatId) {
-        String msg = Responses.HELP_RESPONSE.getAnswer();
-        sendMsg(chatId, msg);
-    }
-
-    public void handleDefaultCommand(Long chatId) {
-        sendMsg(chatId, DEFAULT_RESPONSE);
     }
 
     private void setBotCommands() {
@@ -118,5 +106,9 @@ public class TelegramService {
         return Arrays.stream(Commands.values())
                 .map(cmd -> new BotCommand(cmd.getCommandWithoutSlash(), cmd.getDescription()))
                 .collect(Collectors.toList());
+    }
+
+    public String getDefaultResponse() {
+        return DEFAULT_RESPONSE;
     }
 }

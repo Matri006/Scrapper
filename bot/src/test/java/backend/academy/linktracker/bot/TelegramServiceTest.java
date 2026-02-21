@@ -62,7 +62,7 @@ public class TelegramServiceTest {
         when(telegramBot.execute(any(SendMessage.class))).thenReturn(null);
 
         // Act
-        telegramService.handleStartCommand(chatId);
+        telegramService.handleCommand(chatId, Commands.START);
 
         // Assert
         verify(telegramBot).execute(sendMessageCaptor.capture());
@@ -78,7 +78,7 @@ public class TelegramServiceTest {
         when(telegramBot.execute(any(SendMessage.class))).thenReturn(null);
 
         // Act
-        telegramService.handleHelpCommand(chatId);
+        telegramService.handleCommand(chatId, Commands.HELP);
 
         // Assert
         verify(telegramBot).execute(sendMessageCaptor.capture());
@@ -93,7 +93,7 @@ public class TelegramServiceTest {
         when(telegramBot.execute(any(SendMessage.class))).thenReturn(null);
 
         // Act
-        telegramService.handleDefaultCommand(chatId);
+        telegramService.sendMsg(chatId, telegramService.getDefaultResponse());
 
         // Assert
         verify(telegramBot).execute(sendMessageCaptor.capture());
