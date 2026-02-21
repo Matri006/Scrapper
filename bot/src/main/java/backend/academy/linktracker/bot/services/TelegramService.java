@@ -27,7 +27,10 @@ public class TelegramService {
     public void init() {
         setBotCommands();
         startListening();
-        log.info("Бот запущен");
+        log.atInfo()
+            .setMessage("Бот запущен")
+            .addKeyValue("status", "success")
+            .log();
     }
 
     private void startListening() {
@@ -35,31 +38,50 @@ public class TelegramService {
                 updates -> {
                     for (Update update : updates) {
                         if (update.message() == null) {
-                            log.debug("Пропущено обновление {} - нет сообщения", update.updateId());
+                            log.debug("Пропущено обновление - нет сообщения",
+                                "updateId", update.updateId()
+                            );
                             continue;
                         }
                         if (update.message() != null && update.message().text() != null) {
                             Long chatId = update.message().chat().id();
                             String cmdText = update.message().text().trim();
                             Commands command = Commands.fromCommand(cmdText);
-                            log.info("Получено сообщение от chatId={}: '{}'", chatId, cmdText);
+                            log.info("Получено сообщение",
+                                "chatId", chatId,
+                                "command", command,
+                                "rawText", cmdText,
+                                "username", update.message().chat().username(),
+                                "firstName", update.message().chat().firstName()
+                            );
                             handleMessage(chatId, command);
                         }
                     }
                     return UpdatesListener.CONFIRMED_UPDATES_ALL;
                 },
                 e -> {
-                    log.error("Ошибка при получении обновлений");
+                    log.error("Ошибка при получении обновлений",
+                        "errorType", e.getClass().getSimpleName(),
+                        "errorMessage", e.getMessage()
+                    );
                 });
     }
 
     public void handleMessage(Long chatId, Commands command) {
         if (command == null) {
-            log.warn("Неизвестная команда от chatId={}: '{}'", chatId, command);
+            log.atWarn()
+                .setMessage("Неизвестная команда")
+                .addKeyValue("chatId", chatId)
+                .addKeyValue("command", "null")
+                .log();
             sendMsg(chatId, DEFAULT_RESPONSE);
             return;
         } else {
-            log.debug("Обработка сообщения от chatId={}: '{}'", chatId, command);
+            log.atDebug()
+                .setMessage("Обработка сообщения")
+                .addKeyValue("chatId", chatId)
+                .addKeyValue("command", command.name())
+                .log();
             handleCommand(chatId, command);
         }
     }
@@ -75,7 +97,11 @@ public class TelegramService {
                 break;
             default:
                 msg = DEFAULT_RESPONSE;
-                log.info("Получена неизвестная команда от chatId={}", chatId);
+                log.atInfo()
+                    .setMessage("Получена неизвестная команда")
+                    .addKeyValue("chatId", chatId)
+                    .addKeyValue("command", command.name())
+                    .log();
         }
         sendMsg(chatId, msg);
     }
@@ -84,9 +110,17 @@ public class TelegramService {
         SendMessage request = new SendMessage(chatId, msg);
         try {
             telegramBot.execute(request);
-            log.debug("Сообщение успешно отправлено в чат {}", chatId);
+            log.debug("Сообщение успешно отправлено",
+                "chatId", chatId,
+                "messageLength", msg.length(),
+                "messagePreview", msg.substring(0, Math.min(msg.length(), 50))
+            );
         } catch (Exception e) {
-            log.error("Ошибка при отправке сообщения в чат {}: {}", chatId, e.getMessage());
+            log.error("Ошибка при отправке сообщения",
+                "chatId", chatId,
+                "errorType", e.getClass().getSimpleName(),
+                "errorMessage", e.getMessage()
+            );
         }
     }
 
@@ -96,9 +130,17 @@ public class TelegramService {
         setMyCommands.scope(new BotCommandScopeDefault());
         BaseResponse response = telegramBot.execute(setMyCommands);
         if (response.isOk()) {
-            log.debug("Команды бота успешно установлены ({} команд)", commands.length);
+            log.info("Команды бота успешно установлены",
+                "commandsCount", commands.length,
+                "commands", Arrays.stream(commands)
+                    .map(BotCommand::command)
+                    .collect(Collectors.joining(", "))
+            );
         } else {
-            log.error("Ошибка при установке команд. Код ошибки: {}", response.errorCode());
+            log.error("Ошибка при установке команд",
+                "errorCode", response.errorCode(),
+                "commandsCount", commands.length
+            );
         }
     }
 
