@@ -81,7 +81,6 @@ public class TelegramService {
                     .addKeyValue("command", "null")
                     .log();
             sendMsg(chatId, DEFAULT_RESPONSE);
-            return;
         } else {
             log.atDebug()
                     .setMessage("Обработка сообщения")
