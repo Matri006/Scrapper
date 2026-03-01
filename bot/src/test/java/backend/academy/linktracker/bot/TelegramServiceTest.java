@@ -2,12 +2,12 @@ package backend.academy.linktracker.bot;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import backend.academy.linktracker.bot.services.Commands;
-import backend.academy.linktracker.bot.services.Responses;
+import backend.academy.linktracker.bot.enums.Commands;
+import backend.academy.linktracker.bot.enums.Responses;
+import backend.academy.linktracker.bot.services.ScrapperService;
 import backend.academy.linktracker.bot.services.TelegramService;
 import com.pengrad.telegrambot.ExceptionHandler;
 import com.pengrad.telegrambot.TelegramBot;
@@ -36,9 +36,12 @@ public class TelegramServiceTest {
 
     private TelegramService telegramService;
 
+    @Mock
+    private ScrapperService scrapperService;
+
     @BeforeEach
     void setup() {
-        telegramService = new TelegramService(telegramBot);
+        telegramService = new TelegramService(telegramBot, scrapperService);
     }
 
     @Test

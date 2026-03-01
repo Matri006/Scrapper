@@ -1,4 +1,4 @@
-package backend.academy.linktracker.bot.services;
+package backend.academy.linktracker.bot.enums;
 
 import java.util.Arrays;
 import lombok.Getter;
@@ -6,7 +6,10 @@ import lombok.Getter;
 @Getter
 public enum Commands {
     START("/start", "Начало общения с ботом"),
-    HELP("/help", "Показать список доступных команд");
+    HELP("/help", "Показать список доступных команд"),
+    TRACK("/track", "Начать отслеживание ссылки"),
+    UNTRACK("/untrack", "прекратить отслеживание ссылки"),
+    LIST("/list", "вывести список всех ссылок, отслеживаемых пользователем");
 
     private final String command;
     private final String description;

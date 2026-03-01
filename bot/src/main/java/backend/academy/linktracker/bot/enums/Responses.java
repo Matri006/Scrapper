@@ -1,4 +1,4 @@
-package backend.academy.linktracker.bot.services;
+package backend.academy.linktracker.bot.enums;
 
 import java.util.Arrays;
 import java.util.stream.Collectors;
