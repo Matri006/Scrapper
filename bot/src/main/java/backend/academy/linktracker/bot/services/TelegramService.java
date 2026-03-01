@@ -25,13 +25,11 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class TelegramService {
     private final TelegramBot telegramBot;
-    private final ScrapperService scrapperService;
-    private static final String DEFAULT_RESPONSE = "Такой команды не существует!\n" + "Пожалуйста, повторите запрос";
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final UpdateService updateService;
+    private final CommandRegistrator commandRegistrator;
 
     @PostConstruct
     public void init() {
-        setBotCommands();
         startListening();
         log.atInfo()
                 .setMessage("Бот запущен")
@@ -65,7 +63,7 @@ public class TelegramService {
                                     .addKeyValue(
                                             "firstname", update.message().chat().firstName())
                                     .log();
-                            handleMessage(chatId, command);
+                            updateService.dispatch(chatId, cmdText, command);
                         }
                     }
                     return UpdatesListener.CONFIRMED_UPDATES_ALL;
@@ -77,102 +75,5 @@ public class TelegramService {
                             .addKeyValue("errorMessage", e.getMessage())
                             .log();
                 });
-    }
-
-    public void handleMessage(Long chatId, Commands command) {
-        if (command == null) {
-            log.atWarn()
-                    .setMessage("Неизвестная команда")
-                    .addKeyValue("chatId", chatId)
-                    .addKeyValue("command", "null")
-                    .log();
-            sendMsg(chatId, DEFAULT_RESPONSE);
-        } else {
-            log.atDebug()
-                    .setMessage("Обработка сообщения")
-                    .addKeyValue("chatId", chatId)
-                    .addKeyValue("command", command.name())
-                    .log();
-            handleCommand(chatId, command);
-        }
-    }
-
-    public void handleCommand(Long chatId, Commands command) {
-        String msg = null;
-        switch (command) {
-            case START:
-                msg = Responses.START_RESPONSE.getAnswer();
-                executor.submit(() -> {
-                    try {
-                        scrapperService.registerChat(chatId);
-                    } catch (Exception e) {
-                        log.error("Ошибка при регистрации чата в Scrapper", e);
-                    }
-                });
-            break;
-            case HELP:
-                msg = Responses.HELP_RESPONSE.getAnswer();
-                break;
-            default:
-                msg = DEFAULT_RESPONSE;
-                log.atInfo()
-                        .setMessage("Получена неизвестная команда")
-                        .addKeyValue("chatId", chatId)
-                        .addKeyValue("command", command.name())
-                        .log();
-        }
-        sendMsg(chatId, msg);
-    }
-
-    public void sendMsg(Long chatId, String msg) {
-        SendMessage request = new SendMessage(chatId, msg);
-        try {
-            telegramBot.execute(request);
-            log.atDebug()
-                    .setMessage("Сообщение успешно отправлено")
-                    .addKeyValue("chatId", chatId)
-                    .addKeyValue("messageLength", msg.length())
-                    .addKeyValue("messagePreview", msg.substring(0, Math.min(msg.length(), 50)))
-                    .log();
-        } catch (Exception e) {
-            log.atError()
-                    .setMessage("Ошибка при отправке сообщения")
-                    .addKeyValue("chatId", chatId)
-                    .addKeyValue("errorType", e.getClass().getSimpleName())
-                    .addKeyValue("errorMessage", e.getMessage())
-                    .log();
-        }
-    }
-
-    private void setBotCommands() {
-        BotCommand[] commands = getAllCommands().toArray(BotCommand[]::new);
-        SetMyCommands setMyCommands = new SetMyCommands(commands);
-        setMyCommands.scope(new BotCommandScopeDefault());
-        BaseResponse response = telegramBot.execute(setMyCommands);
-        if (response.isOk()) {
-            log.atInfo()
-                    .setMessage("Команды бота успешно установлены")
-                    .addKeyValue("commandsCount", commands.length)
-                    .addKeyValue(
-                            "commands",
-                            Arrays.stream(commands).map(BotCommand::command).collect(Collectors.joining(", ")))
-                    .log();
-        } else {
-            log.atError()
-                    .setMessage("Ошибка при установке команд")
-                    .addKeyValue("errorCode", response.errorCode())
-                    .addKeyValue("commandsCount", commands.length)
-                    .log();
-        }
-    }
-
-    private List<BotCommand> getAllCommands() {
-        return Arrays.stream(Commands.values())
-                .map(cmd -> new BotCommand(cmd.getCommandWithoutSlash(), cmd.getDescription()))
-                .collect(Collectors.toList());
-    }
-
-    public String getDefaultResponse() {
-        return DEFAULT_RESPONSE;
     }
 }

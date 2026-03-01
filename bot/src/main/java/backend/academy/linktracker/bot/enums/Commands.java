@@ -9,7 +9,8 @@ public enum Commands {
     HELP("/help", "Показать список доступных команд"),
     TRACK("/track", "Начать отслеживание ссылки"),
     UNTRACK("/untrack", "прекратить отслеживание ссылки"),
-    LIST("/list", "вывести список всех ссылок, отслеживаемых пользователем");
+    LIST("/list", "вывести список всех ссылок, отслеживаемых пользователем"),
+    CANCEL("/cancel", "отменить текущаю операцию");
 
     private final String command;
     private final String description;
