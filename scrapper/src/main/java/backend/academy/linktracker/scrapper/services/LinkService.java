@@ -32,27 +32,35 @@ public class LinkService {
     }
 
     public AddLink addLink(Long chatId, AddLink request) {
-        if (linkRepository.existByUrlAndChatId(request.getUrl(), chatId)) {
+        if (linkRepository.existByUrlAndChatId(request.getLink(), chatId)) {
             throw new RuntimeException("Link already exists");
         }
-        Link link = new Link(request.getUrl(), request.getTags(), chatId);
+        Link link = new Link(request.getLink(), request.getTags(), chatId);
         link = linkRepository.save(link);
-        return request;
+        return new AddLink(link.getUrl(), link.getTags());
     }
 
     public void removeLink(Long chatId, RemoveLink request) {
-        linkRepository.remove(chatId, request.getUrl());
+        linkRepository.remove(chatId, request.getLink());
         log.atInfo()
             .setMessage("Ссылка удалена")
             .addKeyValue("chatId", chatId)
-            .addKeyValue("URl", request.getUrl()).log();
+            .addKeyValue("URl", request.getLink()).log();
     }
     private LinkResponse toResponse(Link link) {
         return new LinkResponse(
             link.getId(),
             link.getUrl(),
             link.getTags(),
-            link.getLastUpdated()  //todo дописать тип ссылки
+            link.getLastUpdated()
         );
+    }
+
+    public List<Link> getAllLinks() {
+        return linkRepository.findAll();
+    }
+
+    public void updateLastUpdated(Long linkId, java.time.LocalDateTime lastUpdated) {
+        linkRepository.updateLastUpdated(linkId, lastUpdated);
     }
 }

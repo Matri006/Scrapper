@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Slf4j
 @RequiredArgsConstructor
-public class ChatController implements ScrapperApi{
+public class ScrapperController implements ScrapperApi{
     private final ChatService chatService;
     private final LinkService linkService;
 

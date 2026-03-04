@@ -11,6 +11,5 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class RemoveLink {
-    private Long chatId;
-    private String url;
+    private String link;
 }

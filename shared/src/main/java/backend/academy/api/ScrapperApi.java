@@ -8,21 +8,22 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 
 public interface ScrapperApi {
-    @PostMapping("/api/scrapper/register-chat/{chatId}")
-    void registerChat(@PathVariable("chatId") Long chatId);
+    @PostMapping("/tg-chat/{id}")
+    void registerChat(@PathVariable("id") Long chatId);
 
-    @DeleteMapping("/api/scrapper/remove-chat/{chatId}")
-    void removeChat(@PathVariable("chatId") Long chatId);
+    @DeleteMapping("/tg-chat/{id}")
+    void removeChat(@PathVariable("id") Long chatId);
 
-    @GetMapping("/api/scrapper/get-links")
-    ListLink getLinks(@RequestParam("chatId") Long chatId, @RequestParam(value = "tag", required = false) String tag);
+    @GetMapping("/links")
+    ListLink getLinks(@RequestHeader("Tg-Chat-Id") Long chatId, @RequestParam(value = "tag", required = false) String tag);
 
-    @PostMapping("/api/scrapper/add-link")
-    AddLink addLink(@RequestParam("chatId") Long chatId, @RequestBody AddLink request);
+    @PostMapping("/links")
+    AddLink addLink(@RequestHeader("Tg-Chat-Id") Long chatId, @RequestBody AddLink request);
 
-    @DeleteMapping("/api/scrapper/remove-link")
-    void removeLink(@RequestParam("chatId") Long chatId, @RequestBody RemoveLink request);
+    @DeleteMapping("/links")
+    void removeLink(@RequestHeader("Tg-Chat-Id") Long chatId, @RequestBody RemoveLink request);
 }

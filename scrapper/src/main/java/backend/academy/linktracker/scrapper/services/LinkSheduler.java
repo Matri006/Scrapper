@@ -1,0 +1,45 @@
+package backend.academy.linktracker.scrapper.services;
+
+import backend.academy.linktracker.scrapper.clients.BotClient;
+import backend.academy.linktracker.scrapper.dto.LinkUpdate;
+import backend.academy.linktracker.scrapper.entity.Link;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@Component
+@RequiredArgsConstructor
+@Slf4j
+public class LinkSheduler {
+    private final LinkService linkService;
+    private final LinkUpdateService updateService;
+    private final BotClient botClient;
+
+    @Scheduled(fixedDelay = 60000)
+    public void updateLinks() {
+        log.info("Запуск проверки обновлений ссылок");
+        List<Link> links = linkService.getAllLinks();
+        for (Link link : links) {
+            try {
+                Optional<LocalDateTime> newDate = updateService.checkForUpdates(link);
+                if (newDate.isPresent()) {
+                    linkService.updateLastUpdated(link.getId(), newDate.get());
+                    LinkUpdate update = new LinkUpdate(
+                        link.getId(),
+                        link.getUrl(),
+                        "Обнаружено обновление по ссылке: " + link.getUrl(),
+                        List.of(link.getChatId())
+                    );
+                    botClient.sendUpdate(update);
+                }
+            } catch (Exception e) {
+                log.error("Ошибка при проверке ссылки {}: {}", link.getUrl(), e.getMessage());
+            }
+        }
+        log.info("Проверка обновлений завершена");
+    }
+}

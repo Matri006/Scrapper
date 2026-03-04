@@ -11,7 +11,6 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AddLink {
-    private Long chatId;
-    private String url;
+    private String link;
     private List<String> tags;
 }
