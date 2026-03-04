@@ -8,12 +8,15 @@ import backend.academy.linktracker.scrapper.services.ChatService;
 import backend.academy.linktracker.scrapper.services.LinkService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @Slf4j
 @RequiredArgsConstructor
-public class ScrapperController implements ScrapperApi{
+public class ChatController implements ScrapperApi{
     private final ChatService chatService;
     private final LinkService linkService;
 
@@ -57,5 +60,12 @@ public class ScrapperController implements ScrapperApi{
             .addKeyValue("request", request)
             .log();
         linkService.removeLink(chatId, request);
+    }
+
+    @ExceptionHandler(RuntimeException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public String handleRuntimeException(RuntimeException e) {
+        log.error("Ошибка: {}", e.getMessage());
+        return e.getMessage();
     }
 }
