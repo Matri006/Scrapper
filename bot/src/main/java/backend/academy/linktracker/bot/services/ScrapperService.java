@@ -57,7 +57,7 @@ public class ScrapperService {
             .addKeyValue("chatId", chatId)
             .addKeyValue("URL", url)
             .log();
-        RemoveLink request = new RemoveLink(chatId, url);
+        RemoveLink request = new RemoveLink(url);
         scrapperClient.removeLink(chatId, request);
     }
 

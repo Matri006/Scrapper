@@ -1,5 +1,6 @@
 package backend.academy.linktracker.bot.services.handlers;
 
+import backend.academy.linktracker.bot.enums.BotState;
 import backend.academy.linktracker.bot.enums.Commands;
 import backend.academy.linktracker.bot.services.TelegramSender;
 import lombok.extern.slf4j.Slf4j;
@@ -27,4 +28,10 @@ public class DefaultHandler extends Handler{
             .log();
         sendMsg(chatId, DEFAULT_RESPONSE);
     }
+
+    @Override
+    public boolean supports(BotState state) {
+        return false;
+    }
+
 }

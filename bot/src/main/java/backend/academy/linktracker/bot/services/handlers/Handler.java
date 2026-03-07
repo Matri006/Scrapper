@@ -1,5 +1,6 @@
 package backend.academy.linktracker.bot.services.handlers;
 
+import backend.academy.linktracker.bot.enums.BotState;
 import backend.academy.linktracker.bot.enums.Commands;
 import backend.academy.linktracker.bot.services.TelegramSender;
 import lombok.RequiredArgsConstructor;
@@ -16,4 +17,9 @@ public abstract class Handler {
     public void sendMsg(Long chatId, String msg){
         telegramSender.sendMsg(chatId, msg);
     }
+    public boolean isSupport(BotState state) {
+        return false;
+    }
+
+    public abstract boolean supports(BotState state);
 }

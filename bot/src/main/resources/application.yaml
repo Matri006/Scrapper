@@ -5,6 +5,9 @@ spring:
   application:
     name: bot
 
+scrapper:
+  base-url: http://localhost:8081
+
 app:
   telegram:
     url: https://api.telegram.org/bot

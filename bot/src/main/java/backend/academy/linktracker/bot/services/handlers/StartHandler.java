@@ -1,5 +1,6 @@
 package backend.academy.linktracker.bot.services.handlers;
 
+import backend.academy.linktracker.bot.enums.BotState;
 import backend.academy.linktracker.bot.enums.Commands;
 import backend.academy.linktracker.bot.enums.Responses;
 import backend.academy.linktracker.bot.services.ScrapperService;
@@ -30,5 +31,10 @@ public class StartHandler extends Handler {
         } catch (Exception e) {
             log.error("Ошибка при регистрации чата в Scrapper", e);
         }
+    }
+
+    @Override
+    public boolean supports(BotState state) {
+        return false;
     }
 }

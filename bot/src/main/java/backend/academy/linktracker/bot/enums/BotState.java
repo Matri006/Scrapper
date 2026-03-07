@@ -1,7 +1,7 @@
 package backend.academy.linktracker.bot.enums;
 
-public enum TrackState {
-    NONE,
+public enum BotState {
+    IDLE,
     WAITING_LINK,
     WAITING_TAGS
 }
