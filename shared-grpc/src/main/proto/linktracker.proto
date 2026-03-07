@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package backend.academy.linktracker;
+
+option java_multiple_files = true;
+option java_package = "backend.academy.linktracker.grpc";
+option java_outer_classname = "LinkTrackerProto";
+
+service LinkTrackerService {
+    rpc GetUpdates (GetUpdatesRequest) returns (stream LinkUpdate);
+    rpc SendUpdate (SendUpdateRequest) returns (SendUpdateResponse);
+    rpc HealthCheck (HealthCheckRequest) returns (HealthCheckResponse);
+}
+
+message GetUpdatesRequest {
+    int64 chat_id = 1;
+    int64 last_update_id = 2;
+}
+
+message LinkUpdate {
+    int64 id = 1;
+    string url = 2;
+    string description = 3;
+    repeated string tags = 4;
+    int64 updated_at = 5;
+    UpdateType update_type = 6;
+}
+
+enum UpdateType {
+    UNKNOWN = 0;
+    NEW_COMMIT = 1;
+    NEW_ISSUE = 2;
+    NEW_PULL_REQUEST = 3;
+    NEW_ANSWER = 4;
+    NEW_COMMENT = 5;
+    OTHER = 6;
+}
+
+message SendUpdateRequest {
+    int64 chat_id = 1;
+    LinkUpdate update = 2;
+}
+
+message SendUpdateResponse {
+    bool success = 1;
+    string message = 2;
+    int64 update_id = 3;
+}
+
+message HealthCheckRequest {
+    string service = 1;
+}
+
+message HealthCheckResponse {
+    enum ServingStatus {
+        UNKNOWN = 0;
+        SERVING = 1;
+        NOT_SERVING = 2;
+    }
+    ServingStatus status = 1;
+    string version = 2;
+    int64 timestamp = 3;
+}

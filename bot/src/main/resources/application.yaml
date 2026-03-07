@@ -14,3 +14,7 @@ app:
     token: ${TELEGRAM_BOT_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
     update-listener-sleep: 1s
     debug: false
+
+grpc:
+  server:
+    port: 9090
