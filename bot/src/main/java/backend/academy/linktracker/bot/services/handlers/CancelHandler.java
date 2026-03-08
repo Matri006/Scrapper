@@ -24,7 +24,7 @@ public class CancelHandler extends Handler{
     @Override
     public void handle(Long chatId, String args) {
         stateService.reset(chatId);
-        sendMsg(chatId, Responses.START_RESPONSE.getAnswer());
+        sendMsg(chatId, Responses.CANCEL_RESPONSE.getAnswer());
     }
 
     @Override
