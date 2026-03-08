@@ -36,51 +36,105 @@ public class UpdateService {
 
     public void dispatch(Long chatId, String text, Commands command){
         BotState currentState = stateService.getState(chatId);
-        log.atDebug()
-            .setMessage("Обработка сообщения")
+        logDebug(chatId, text, command, currentState);
+        if (isInNonIdleState(currentState)) {
+            handleNonIdleState(chatId, text, command, currentState);
+        } else {
+            handleIdleState(chatId, text, command);
+        }
+    }
+
+    private void handleNonIdleState(Long chatId, String text, Commands command, BotState currentState) {
+        if (isCancelCommand(command)) {
+            handleCancelCommand(chatId, text);
+            return;
+        }
+
+        if (tryHandleByStateHandler(chatId, text, currentState)) {
+            return;
+        }
+
+        handleUnhandledState(chatId, text, currentState);
+    }
+
+    private void handleIdleState(Long chatId, String text, Commands command) {
+        if (isUnknownCommand(command)) {
+            handleUnknownCommand(chatId, text);
+            return;
+        }
+
+        logCommandProcessing(chatId, command);
+        executeCommandHandler(chatId, command);
+    }
+
+    private boolean isInNonIdleState(BotState state) {
+        return state != BotState.IDLE;
+    }
+
+    private boolean isCancelCommand(Commands command) {
+        return command == Commands.CANCEL;
+    }
+
+    private boolean isUnknownCommand(Commands command) {
+        return command == null;
+    }
+
+    private void handleCancelCommand(Long chatId, String text) {
+        Handler cancelHandler = commandHandlers.get(Commands.CANCEL);
+        if (cancelHandler != null) {
+            cancelHandler.handle(chatId, text);
+        }
+    }
+
+    private boolean tryHandleByStateHandler(Long chatId, String text, BotState currentState) {
+        for (Handler handler : handlers) {
+            if (handler.supports(currentState)) {
+                handler.handle(chatId, text);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void handleUnhandledState(Long chatId, String text, BotState currentState) {
+        log.warn("Нет хендлера для состояния {}", currentState);
+        stateService.reset(chatId);
+        defaultHandler.handle(chatId, text);
+    }
+
+    private void handleUnknownCommand(Long chatId, String text) {
+        log.atWarn()
+            .setMessage("Неизвестная команда")
             .addKeyValue("chatId", chatId)
-            .addKeyValue("command", command != null ? command.name() : "null")
-            .addKeyValue("text", text)
-            .addKeyValue("state", currentState)
+            .addKeyValue("command", "null")
             .log();
-        if (currentState != BotState.IDLE) {
-            if (command == Commands.CANCEL) {
-                Handler cancelHandler = commandHandlers.get(Commands.CANCEL);
-                if (cancelHandler != null) {
-                    cancelHandler.handle(chatId, text);
-                }
-                return;
-            }
-            for (Handler handler : handlers) {
-                if (handler.supports(currentState)) {
-                    handler.handle(chatId, text);
-                    return;
-                }
-            }
-            log.warn("Нет хендлера для состояния {}", currentState);
-            stateService.reset(chatId);
-            defaultHandler.handle(chatId, text);
-            return;
-        }
-        if(command == null){
-            log.atWarn()
-                .setMessage("Неизвестная команда")
-                .addKeyValue("chatId", chatId)
-                .addKeyValue("command", "null")
-                .log();
-            defaultHandler.handle(chatId, text);
-            return;
-        }
+        defaultHandler.handle(chatId, text);
+    }
+
+    private void logCommandProcessing(Long chatId, Commands command) {
         log.atDebug()
             .setMessage("Обработка сообщения")
             .addKeyValue("chatId", chatId)
             .addKeyValue("command", command.name())
             .log();
+    }
+
+    private void executeCommandHandler(Long chatId, Commands command) {
         Handler handler = commandHandlers.get(command);
-        if(handler != null){
+        if (handler != null) {
             handler.handle(chatId, "");
         } else {
             defaultHandler.handle(chatId, "");
         }
+    }
+
+    private void logDebug(Long chatId, String text, Commands command, BotState state) {
+        log.atDebug()
+            .setMessage("Обработка сообщения")
+            .addKeyValue("chatId", chatId)
+            .addKeyValue("command", command != null ? command.name() : "null")
+            .addKeyValue("text", text)
+            .addKeyValue("state", state)
+            .log();
     }
 }

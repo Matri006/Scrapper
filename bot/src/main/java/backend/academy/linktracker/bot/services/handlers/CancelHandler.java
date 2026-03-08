@@ -2,6 +2,7 @@ package backend.academy.linktracker.bot.services.handlers;
 
 import backend.academy.linktracker.bot.enums.BotState;
 import backend.academy.linktracker.bot.enums.Commands;
+import backend.academy.linktracker.bot.enums.Responses;
 import backend.academy.linktracker.bot.services.StateService;
 import backend.academy.linktracker.bot.services.TelegramSender;
 import org.springframework.stereotype.Component;
@@ -9,7 +10,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class CancelHandler extends Handler{
     private final StateService stateService;
-    private static final String CANCEL_MSG = "Операция отменена";
 
     public CancelHandler(TelegramSender telegramSender, StateService stateService) {
         super(telegramSender);
@@ -24,7 +24,7 @@ public class CancelHandler extends Handler{
     @Override
     public void handle(Long chatId, String args) {
         stateService.reset(chatId);
-        sendMsg(chatId, CANCEL_MSG);
+        sendMsg(chatId, Responses.START_RESPONSE.getAnswer());
     }
 
     @Override

@@ -28,82 +28,116 @@ public class LinkUpdateService {
         Pattern.compile("github\\.com/([^/]+)/([^/]+)");
     private static final Pattern STACKOVERFLOW_PATTERN =
         Pattern.compile("stackoverflow\\.com/questions/(\\d+)");
+    private static final DateTimeFormatter GITHUB_DATE_FORMATTER =
+        DateTimeFormatter.ISO_LOCAL_DATE_TIME;
 
     public Optional<LocalDateTime> checkForUpdates(Link link){
         String url = link.getUrl();
-        if (url.contains("github.com")) {
+        if (isGitHubLink(url)) {
             return checkGitHub(link);
-        } else if (url.contains("stackoverflow.com")) {
+        } else if (isStackOverflowLink(url)) {
             return checkStackOverflow(link);
         } else {
-            log.warn("Неподдерживаемый тип ссылки: {}", url);
+            logUnsupportedLink(url);
             return Optional.empty();
         }
     }
 
     private Optional<LocalDateTime> checkGitHub(Link link){
-        Matcher matcher = GITHUB_PATTERN.matcher(link.getUrl());
-        if (!matcher.find()) {
-            return Optional.empty();
-        }
-
-        String owner = matcher.group(1);
-        String repo = matcher.group(2);
-
-        Optional<GitHubResponse> response = gitHabClient.fetchRepository(owner, repo);
-
-        return response.map(r -> {
-            LocalDateTime updatedAt = LocalDateTime.parse(
-                r.getUpdatedAt().replace("Z", ""),
-                DateTimeFormatter.ISO_LOCAL_DATE_TIME
-            );
-
-            if (updatedAt.isAfter(link.getLastUpdated())) {
-                log.atInfo()
-                    .addKeyValue("url", link.getUrl())
-                    .addKeyValue("oldDate", link.getLastUpdated())
-                    .addKeyValue("newDate", updatedAt)
-                    .log("Обнаружено обновление GitHub");
-
-                return updatedAt;
-            }
-            return null;
-        });
+        return extractGitHubOwnerAndRepo(link.getUrl())
+            .flatMap(ownerAndRepo -> fetchGitHubRepository(ownerAndRepo[0], ownerAndRepo[1]))
+            .flatMap(response -> processGitHubResponse(link, response));
     }
 
     private Optional<LocalDateTime> checkStackOverflow(Link link){
-        Matcher matcher = STACKOVERFLOW_PATTERN.matcher(link.getUrl());
+        return extractQuestionId(link.getUrl())
+            .flatMap(this::fetchStackOverflowQuestion)
+            .flatMap(response -> processStackOverflowResponse(link, response));
+    }
+
+    private boolean isGitHubLink(String url) {
+        return url.contains("github.com");
+    }
+
+    private boolean isStackOverflowLink(String url) {
+        return url.contains("stackoverflow.com");
+    }
+
+    private void logUnsupportedLink(String url) {
+        log.warn("Неподдерживаемый тип ссылки: {}", url);
+    }
+
+    private Optional<String[]> extractGitHubOwnerAndRepo(String url) {
+        Matcher matcher = GITHUB_PATTERN.matcher(url);
         if (!matcher.find()) {
             return Optional.empty();
         }
+        return Optional.of(new String[]{matcher.group(1), matcher.group(2)});
+    }
 
-        Long questionId = Long.parseLong(matcher.group(1));
+    private Optional<GitHubResponse> fetchGitHubRepository(String owner, String repo) {
+        return gitHabClient.fetchRepository(owner, repo);
+    }
 
-        Optional<StackOverflowResponse> response = stackOverflowClient.fetchQuestion(questionId);
+    private Optional<LocalDateTime> processGitHubResponse(Link link, GitHubResponse response) {
+        LocalDateTime updatedAt = parseGitHubDate(response.getUpdatedAt());
 
-        return response.map(r -> {
-            if (r.getItems() == null || r.getItems().isEmpty()) {
-                return null;
-            }
+        if (isNewerThanLastUpdate(updatedAt, link.getLastUpdated())) {
+            logUpdateFound(link.getUrl(), link.getLastUpdated(), updatedAt);
+            return Optional.of(updatedAt);
+        }
+        return Optional.empty();
+    }
 
-            Item item = r.getItems().get(0);
-            Long lastActivity = item.getLastActivityDate();
+    private LocalDateTime parseGitHubDate(String date) {
+        return LocalDateTime.parse(date.replace("Z", ""), GITHUB_DATE_FORMATTER);
+    }
 
-            LocalDateTime updatedAt = LocalDateTime.ofInstant(
-                Instant.ofEpochSecond(lastActivity),
-                ZoneId.systemDefault()
-            );
+    private Optional<Long> extractQuestionId(String url) {
+        Matcher matcher = STACKOVERFLOW_PATTERN.matcher(url);
+        if (!matcher.find()) {
+            return Optional.empty();
+        }
+        return Optional.of(Long.parseLong(matcher.group(1)));
+    }
 
-            if (updatedAt.isAfter(link.getLastUpdated())) {
-                log.atInfo()
-                    .addKeyValue("url", link.getUrl())
-                    .addKeyValue("oldDate", link.getLastUpdated())
-                    .addKeyValue("newDate", updatedAt)
-                    .log("Обнаружено обновление StackOverflow");
+    private Optional<StackOverflowResponse> fetchStackOverflowQuestion(Long questionId) {
+        return stackOverflowClient.fetchQuestion(questionId);
+    }
 
+    private Optional<LocalDateTime> processStackOverflowResponse(Link link, StackOverflowResponse response) {
+        return extractFirstItem(response)
+            .map(this::convertToLocalDateTime)
+            .filter(updatedAt -> isNewerThanLastUpdate(updatedAt, link.getLastUpdated()))
+            .map(updatedAt -> {
+                logUpdateFound(link.getUrl(), link.getLastUpdated(), updatedAt);
                 return updatedAt;
-            }
-            return null;
-        });
+            });
+    }
+
+    private Optional<Item> extractFirstItem(StackOverflowResponse response) {
+        if (response.getItems() == null || response.getItems().isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(response.getItems().get(0));
+    }
+
+    private LocalDateTime convertToLocalDateTime(Item item) {
+        return LocalDateTime.ofInstant(
+            Instant.ofEpochSecond(item.getLastActivityDate()),
+            ZoneId.systemDefault()
+        );
+    }
+
+    private boolean isNewerThanLastUpdate(LocalDateTime newDate, LocalDateTime lastUpdate) {
+        return newDate != null && newDate.isAfter(lastUpdate);
+    }
+
+    private void logUpdateFound(String url, LocalDateTime oldDate, LocalDateTime newDate) {
+        log.atInfo()
+            .addKeyValue("url", url)
+            .addKeyValue("oldDate", oldDate)
+            .addKeyValue("newDate", newDate)
+            .log("Обнаружено обновление");
     }
 }
