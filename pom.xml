@@ -30,7 +30,6 @@
         <module>build-report-aggregate</module>
         <module>scrapper</module>
         <module>shared</module>
-        <module>shared-grpc</module>
     </modules>
 
     <scm>
