@@ -1,6 +1,5 @@
-package backend.academy.linktracker.bot;
+package backend.academy.linktracker.bot.services;
 
-import backend.academy.linktracker.bot.services.TelegramSender;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.request.SendMessage;
 import org.junit.jupiter.api.BeforeEach;

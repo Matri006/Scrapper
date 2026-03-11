@@ -1,4 +1,4 @@
-package backend.academy.linktracker.bot;
+package backend.academy.linktracker.bot.handlers;
 
 import backend.academy.linktracker.bot.enums.Commands;
 import backend.academy.linktracker.bot.enums.Responses;

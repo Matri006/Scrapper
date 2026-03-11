@@ -1,4 +1,4 @@
-package backend.academy.linktracker.bot;
+package backend.academy.linktracker.bot.handlers;
 
 import backend.academy.linktracker.bot.services.TelegramSender;
 import backend.academy.linktracker.bot.services.handlers.DefaultHandler;
