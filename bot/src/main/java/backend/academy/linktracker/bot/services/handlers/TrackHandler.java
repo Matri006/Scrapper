@@ -84,7 +84,7 @@ public class TrackHandler extends Handler {
         if (isValidUrl(link)) {
             stateService.setLink(chatId, link);
             stateService.setState(chatId, BotState.WAITING_TAGS);
-            sendMsg(chatId, Responses.HELP_RESPONSE.getAnswer());
+            sendMsg(chatId, Responses.WAITING_TAGS_MSG.getAnswer());
         } else {
             sendMsg(chatId, Responses.INVALID_URL_MSG.getAnswer());
         }

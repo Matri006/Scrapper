@@ -29,7 +29,8 @@ public enum Responses {
     REQUEST_LINK_MSG(Commands.UNTRACK, "Отправьте ссылку, которую хотите перестать отслеживать:"),
     SUCCESS_UNTRACK_MSG(Commands.UNTRACK, "Ссылка %s удалена из отслеживания."),
     NOT_FOUND_MSG(Commands.UNTRACK, "Ссылка %s не найдена в вашем списке."),
-    ERROR_UNTRACK_MSG(Commands.UNTRACK, "Произошла ошибка при удалении ссылки.");
+    ERROR_UNTRACK_MSG(Commands.UNTRACK, "Произошла ошибка при удалении ссылки."),
+    LINK_NOT_FOUND_MSG(Commands.UNTRACK, "Такой ссылки нет среди отслеживаемых");
 
     private final Commands command;
     private final String answer;

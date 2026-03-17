@@ -71,7 +71,7 @@ class TrackHandlerTest {
 
         verify(stateService).setLink(CHAT_ID, "https://github.com/user/repo");
         verify(stateService).setState(CHAT_ID, BotState.WAITING_TAGS);
-        verify(telegramSender).sendMsg(CHAT_ID, Responses.HELP_RESPONSE.getAnswer());
+        verify(telegramSender).sendMsg(CHAT_ID, Responses.WAITING_TAGS_MSG.getAnswer());
     }
 
     @Test
@@ -82,6 +82,6 @@ class TrackHandlerTest {
 
         verify(stateService).setLink(CHAT_ID, "https://stackoverflow.com/questions/123");
         verify(stateService).setState(CHAT_ID, BotState.WAITING_TAGS);
-        verify(telegramSender).sendMsg(CHAT_ID, Responses.HELP_RESPONSE.getAnswer());
+        verify(telegramSender).sendMsg(CHAT_ID, Responses.WAITING_TAGS_MSG.getAnswer());
     }
 }
