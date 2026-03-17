@@ -1,5 +1,8 @@
 package backend.academy.linktracker.bot.handlers;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.mockito.Mockito.verify;
+
 import backend.academy.linktracker.bot.enums.Commands;
 import backend.academy.linktracker.bot.enums.Responses;
 import backend.academy.linktracker.bot.services.ScrapperService;
@@ -12,9 +15,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
-import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 public class StartHandlerTest {
@@ -33,12 +33,12 @@ public class StartHandlerTest {
     private StartHandler startHandler;
 
     @BeforeEach
-    void setUp(){
+    void setUp() {
         startHandler = new StartHandler(sender, scrapperService);
     }
 
     @Test
-    void startCommandTest(){
+    void startCommandTest() {
         assertThat(startHandler.getCommand()).isEqualTo(Commands.START);
     }
 
@@ -56,5 +56,4 @@ public class StartHandlerTest {
         assertThat(messageCaptor.getValue()).isEqualTo(Responses.START_RESPONSE.getAnswer());
         verify(scrapperService).registerChat(chatId);
     }
-
 }

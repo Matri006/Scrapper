@@ -19,7 +19,8 @@ public interface ScrapperApi {
     void removeChat(@PathVariable("id") Long chatId);
 
     @GetMapping("/links")
-    ListLink getLinks(@RequestHeader("Tg-Chat-Id") Long chatId, @RequestParam(value = "tag", required = false) String tag);
+    ListLink getLinks(
+            @RequestHeader("Tg-Chat-Id") Long chatId, @RequestParam(value = "tag", required = false) String tag);
 
     @PostMapping("/links")
     AddLink addLink(@RequestHeader("Tg-Chat-Id") Long chatId, @RequestBody AddLink request);

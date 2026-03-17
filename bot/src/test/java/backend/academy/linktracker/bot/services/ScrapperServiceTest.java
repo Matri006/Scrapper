@@ -1,9 +1,12 @@
 package backend.academy.linktracker.bot.services;
 
+import static org.mockito.Mockito.*;
+
 import backend.academy.dto.requests.AddLink;
 import backend.academy.dto.requests.RemoveLink;
 import backend.academy.dto.responses.ListLink;
 import backend.academy.linktracker.bot.clients.ScrapperClient;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -11,8 +14,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import java.util.List;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ScrapperServiceTest {
@@ -22,6 +23,7 @@ class ScrapperServiceTest {
 
     @Captor
     private ArgumentCaptor<AddLink> addLinkCaptor;
+
     @Captor
     private ArgumentCaptor<RemoveLink> removeLinkCaptor;
 

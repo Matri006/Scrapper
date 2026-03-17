@@ -2,7 +2,6 @@ package backend.academy.linktracker.bot.enums;
 
 import java.util.Arrays;
 import java.util.stream.Collectors;
-import jakarta.validation.constraints.Null;
 import lombok.Getter;
 
 @Getter
@@ -20,13 +19,13 @@ public enum Responses {
     NO_TAG_RESPONSE(Commands.LIST, "без тегов"),
     NO_UPDATES_RESPONSE(Commands.LIST, "не обновлялась"),
     WAITING_LINK_MSG(Commands.TRACK, "Отправьте ссылку, которую хотите отслеживать:"),
-    WAITING_TAGS_MSG(Commands.TRACK,"Отправьте теги через запятую (или отправьте '-' если теги не нужны):"),
+    WAITING_TAGS_MSG(Commands.TRACK, "Отправьте теги через запятую (или отправьте '-' если теги не нужны):"),
     CANCEL_MSG(Commands.TRACK, "Отслеживание ссылки отменено."),
-    SUCCESS_MSG(Commands.TRACK,"Ссылка %s успешно добавлена в отслеживание с тегами: %s"),
-    ALREADY_TRACKING_MSG(Commands.TRACK,"Ссылка %s уже отслеживается!"),
+    SUCCESS_MSG(Commands.TRACK, "Ссылка %s успешно добавлена в отслеживание с тегами: %s"),
+    ALREADY_TRACKING_MSG(Commands.TRACK, "Ссылка %s уже отслеживается!"),
     ERROR_MSG(Commands.TRACK, "Произошла ошибка при добавлении ссылки. Попробуйте позже."),
     DEFAULT_ERROR_MSG(Commands.TRACK, "Произошла ошибка. Начните заново с /track"),
-    INVALID_URL_MSG(Commands.TRACK,"Некорректная ссылка. Попробуйте снова:"),
+    INVALID_URL_MSG(Commands.TRACK, "Некорректная ссылка. Попробуйте снова:"),
     REQUEST_LINK_MSG(Commands.UNTRACK, "Отправьте ссылку, которую хотите перестать отслеживать:"),
     SUCCESS_UNTRACK_MSG(Commands.UNTRACK, "Ссылка %s удалена из отслеживания."),
     NOT_FOUND_MSG(Commands.UNTRACK, "Ссылка %s не найдена в вашем списке."),

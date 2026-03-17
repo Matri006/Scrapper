@@ -6,9 +6,6 @@ import backend.academy.linktracker.scrapper.dto.GitHubResponse;
 import backend.academy.linktracker.scrapper.dto.Item;
 import backend.academy.linktracker.scrapper.dto.StackOverflowResponse;
 import backend.academy.linktracker.scrapper.entity.Link;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -16,6 +13,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
@@ -24,14 +24,11 @@ public class LinkUpdateService {
     private final GitHabClient gitHabClient;
     private final StackOverflowClient stackOverflowClient;
 
-    private static final Pattern GITHUB_PATTERN =
-        Pattern.compile("github\\.com/([^/]+)/([^/]+)");
-    private static final Pattern STACKOVERFLOW_PATTERN =
-        Pattern.compile("stackoverflow\\.com/questions/(\\d+)");
-    private static final DateTimeFormatter GITHUB_DATE_FORMATTER =
-        DateTimeFormatter.ISO_LOCAL_DATE_TIME;
+    private static final Pattern GITHUB_PATTERN = Pattern.compile("github\\.com/([^/]+)/([^/]+)");
+    private static final Pattern STACKOVERFLOW_PATTERN = Pattern.compile("stackoverflow\\.com/questions/(\\d+)");
+    private static final DateTimeFormatter GITHUB_DATE_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
 
-    public Optional<LocalDateTime> checkForUpdates(Link link){
+    public Optional<LocalDateTime> checkForUpdates(Link link) {
         String url = link.getUrl();
         if (isGitHubLink(url)) {
             return checkGitHub(link);
@@ -43,16 +40,16 @@ public class LinkUpdateService {
         }
     }
 
-    private Optional<LocalDateTime> checkGitHub(Link link){
+    private Optional<LocalDateTime> checkGitHub(Link link) {
         return extractGitHubOwnerAndRepo(link.getUrl())
-            .flatMap(ownerAndRepo -> fetchGitHubRepository(ownerAndRepo[0], ownerAndRepo[1]))
-            .flatMap(response -> processGitHubResponse(link, response));
+                .flatMap(ownerAndRepo -> fetchGitHubRepository(ownerAndRepo[0], ownerAndRepo[1]))
+                .flatMap(response -> processGitHubResponse(link, response));
     }
 
-    private Optional<LocalDateTime> checkStackOverflow(Link link){
+    private Optional<LocalDateTime> checkStackOverflow(Link link) {
         return extractQuestionId(link.getUrl())
-            .flatMap(this::fetchStackOverflowQuestion)
-            .flatMap(response -> processStackOverflowResponse(link, response));
+                .flatMap(this::fetchStackOverflowQuestion)
+                .flatMap(response -> processStackOverflowResponse(link, response));
     }
 
     private boolean isGitHubLink(String url) {
@@ -72,7 +69,7 @@ public class LinkUpdateService {
         if (!matcher.find()) {
             return Optional.empty();
         }
-        return Optional.of(new String[]{matcher.group(1), matcher.group(2)});
+        return Optional.of(new String[] {matcher.group(1), matcher.group(2)});
     }
 
     private Optional<GitHubResponse> fetchGitHubRepository(String owner, String repo) {
@@ -107,12 +104,12 @@ public class LinkUpdateService {
 
     private Optional<LocalDateTime> processStackOverflowResponse(Link link, StackOverflowResponse response) {
         return extractFirstItem(response)
-            .map(this::convertToLocalDateTime)
-            .filter(updatedAt -> isNewerThanLastUpdate(updatedAt, link.getLastUpdated()))
-            .map(updatedAt -> {
-                logUpdateFound(link.getUrl(), link.getLastUpdated(), updatedAt);
-                return updatedAt;
-            });
+                .map(this::convertToLocalDateTime)
+                .filter(updatedAt -> isNewerThanLastUpdate(updatedAt, link.getLastUpdated()))
+                .map(updatedAt -> {
+                    logUpdateFound(link.getUrl(), link.getLastUpdated(), updatedAt);
+                    return updatedAt;
+                });
     }
 
     private Optional<Item> extractFirstItem(StackOverflowResponse response) {
@@ -123,10 +120,7 @@ public class LinkUpdateService {
     }
 
     private LocalDateTime convertToLocalDateTime(Item item) {
-        return LocalDateTime.ofInstant(
-            Instant.ofEpochSecond(item.getLastActivityDate()),
-            ZoneId.systemDefault()
-        );
+        return LocalDateTime.ofInstant(Instant.ofEpochSecond(item.getLastActivityDate()), ZoneId.systemDefault());
     }
 
     private boolean isNewerThanLastUpdate(LocalDateTime newDate, LocalDateTime lastUpdate) {
@@ -135,9 +129,9 @@ public class LinkUpdateService {
 
     private void logUpdateFound(String url, LocalDateTime oldDate, LocalDateTime newDate) {
         log.atInfo()
-            .addKeyValue("url", url)
-            .addKeyValue("oldDate", oldDate)
-            .addKeyValue("newDate", newDate)
-            .log("Обнаружено обновление");
+                .addKeyValue("url", url)
+                .addKeyValue("oldDate", oldDate)
+                .addKeyValue("newDate", newDate)
+                .log("Обнаружено обновление");
     }
 }

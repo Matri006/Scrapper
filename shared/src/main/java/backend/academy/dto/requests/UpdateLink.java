@@ -1,8 +1,8 @@
 package backend.academy.dto.requests;
 
+import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.Setter;
-import java.time.LocalDateTime;
 
 @Getter
 @Setter

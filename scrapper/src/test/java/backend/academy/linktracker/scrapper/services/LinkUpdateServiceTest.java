@@ -1,27 +1,29 @@
 package backend.academy.linktracker.scrapper.services;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import backend.academy.linktracker.scrapper.clients.GitHabClient;
 import backend.academy.linktracker.scrapper.clients.StackOverflowClient;
 import backend.academy.linktracker.scrapper.dto.GitHubResponse;
 import backend.academy.linktracker.scrapper.dto.Item;
 import backend.academy.linktracker.scrapper.dto.StackOverflowResponse;
 import backend.academy.linktracker.scrapper.entity.Link;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class LinkUpdateServiceTest {
 
     @Mock
     private GitHabClient gitHabClient;
+
     @Mock
     private StackOverflowClient stackOverflowClient;
 

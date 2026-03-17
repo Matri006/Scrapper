@@ -13,25 +13,24 @@ public class ChatService {
 
     private final ChatRepository chatRepository;
 
-    public void register(Long chatId){
-        if(chatRepository.exists(chatId)){
+    public void register(Long chatId) {
+        if (chatRepository.exists(chatId)) {
             log.atWarn().setMessage("Чат уже зарегистрирован").log();
         } else {
             chatRepository.save(new Chat(chatId));
             log.atInfo()
-                .setMessage("Чат зарегистрован")
-                .addKeyValue("chatId", chatId).log();
+                    .setMessage("Чат зарегистрован")
+                    .addKeyValue("chatId", chatId)
+                    .log();
         }
     }
-    public void remove(Long chatId){
-        if(!chatRepository.exists(chatId)){
+
+    public void remove(Long chatId) {
+        if (!chatRepository.exists(chatId)) {
             log.atWarn().setMessage("Чат не найден").log();
         } else {
             chatRepository.removeChat(chatId);
-            log.atInfo()
-                .setMessage("Чат удалён")
-                .addKeyValue("chatId", chatId)
-                .log();
+            log.atInfo().setMessage("Чат удалён").addKeyValue("chatId", chatId).log();
         }
     }
 }

@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @Slf4j
-public class DefaultHandler extends Handler{
+public class DefaultHandler extends Handler {
     private static final String DEFAULT_RESPONSE = "Такой команды не существует!\nПожалуйста, повторите запрос";
 
     public DefaultHandler(TelegramSender telegramSender) {
@@ -23,9 +23,9 @@ public class DefaultHandler extends Handler{
     @Override
     public void handle(Long chatId, String args) {
         log.atInfo()
-            .setMessage("Получена неизвестная команда")
-            .addKeyValue("chatId", chatId)
-            .log();
+                .setMessage("Получена неизвестная команда")
+                .addKeyValue("chatId", chatId)
+                .log();
         sendMsg(chatId, DEFAULT_RESPONSE);
     }
 
@@ -33,5 +33,4 @@ public class DefaultHandler extends Handler{
     public boolean supports(BotState state) {
         return false;
     }
-
 }

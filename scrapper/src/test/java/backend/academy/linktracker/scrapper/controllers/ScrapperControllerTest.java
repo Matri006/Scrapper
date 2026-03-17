@@ -1,5 +1,7 @@
 package backend.academy.linktracker.scrapper.controllers;
 
+import static org.mockito.Mockito.*;
+
 import backend.academy.dto.requests.AddLink;
 import backend.academy.dto.requests.RemoveLink;
 import backend.academy.linktracker.scrapper.services.ChatService;
@@ -9,13 +11,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ScrapperControllerTest {
 
     @Mock
     private ChatService chatService;
+
     @Mock
     private LinkService linkService;
 

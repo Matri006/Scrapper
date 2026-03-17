@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Slf4j
 @RequiredArgsConstructor
-public class ScrapperController implements ScrapperApi{
+public class ScrapperController implements ScrapperApi {
     private final ChatService chatService;
     private final LinkService linkService;
 
@@ -35,30 +35,30 @@ public class ScrapperController implements ScrapperApi{
     @Override
     public ListLink getLinks(Long chatId, String tag) {
         log.atInfo()
-            .setMessage("Получены ссылки для чата")
-            .addKeyValue("chat", chatId)
-            .addKeyValue("tag", tag)
-            .log();
+                .setMessage("Получены ссылки для чата")
+                .addKeyValue("chat", chatId)
+                .addKeyValue("tag", tag)
+                .log();
         return linkService.getLinks(chatId, tag);
     }
 
     @Override
     public AddLink addLink(Long chatId, AddLink request) {
         log.atInfo()
-            .setMessage("Добавлена ссылка")
-            .addKeyValue("chat", chatId)
-            .addKeyValue("request", request)
-            .log();
+                .setMessage("Добавлена ссылка")
+                .addKeyValue("chat", chatId)
+                .addKeyValue("request", request)
+                .log();
         return linkService.addLink(chatId, request);
     }
 
     @Override
     public void removeLink(Long chatId, RemoveLink request) {
         log.atInfo()
-            .setMessage("Удалена ссылка")
-            .addKeyValue("chat", chatId)
-            .addKeyValue("request", request)
-            .log();
+                .setMessage("Удалена ссылка")
+                .addKeyValue("chat", chatId)
+                .addKeyValue("request", request)
+                .log();
         linkService.removeLink(chatId, request);
     }
 

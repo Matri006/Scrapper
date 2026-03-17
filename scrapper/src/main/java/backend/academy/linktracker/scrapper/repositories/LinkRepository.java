@@ -1,16 +1,15 @@
 package backend.academy.linktracker.scrapper.repositories;
 
-
 import backend.academy.linktracker.scrapper.entity.Link;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Repository;
 
 @Repository
 @RequiredArgsConstructor
@@ -19,39 +18,38 @@ public class LinkRepository {
     private final Map<Long, Link> links = new ConcurrentHashMap<>();
     private final AtomicLong idGenerator = new AtomicLong(1);
 
-    public Link save(Link link){
-        if(link.getId() == null){
+    public Link save(Link link) {
+        if (link.getId() == null) {
             link.setId(idGenerator.getAndIncrement());
         }
         links.put(link.getId(), link);
         return link;
     }
 
-    public List<Link> findByChatId(Long chatId){
+    public List<Link> findByChatId(Long chatId) {
         return links.values().stream()
-            .filter(link -> link.getChatId().equals(chatId))
-            .collect(Collectors.toList());
+                .filter(link -> link.getChatId().equals(chatId))
+                .collect(Collectors.toList());
     }
 
-    public boolean existByUrlAndChatId(String url, Long chatId){
+    public boolean existByUrlAndChatId(String url, Long chatId) {
         return links.values().stream()
-            .anyMatch(link -> link.getUrl().equals(url) && link.getChatId().equals(chatId));
+                .anyMatch(link -> link.getUrl().equals(url) && link.getChatId().equals(chatId));
     }
 
     public void remove(Long chatId, String url) {
         List<Long> keysToRemove = links.entrySet().stream()
-            .filter(entry -> {
-                Link link = entry.getValue();
-                return link != null &&
-                    link.getChatId().equals(chatId) &&
-                    link.getUrl().equals(url);
-            })
-            .map(Map.Entry::getKey)
-            .toList();
+                .filter(entry -> {
+                    Link link = entry.getValue();
+                    return link != null
+                            && link.getChatId().equals(chatId)
+                            && link.getUrl().equals(url);
+                })
+                .map(Map.Entry::getKey)
+                .toList();
         keysToRemove.forEach(links::remove);
 
-        log.info("Удалено {} ссылок для чата {} с url {}",
-            keysToRemove.size(), chatId, url);
+        log.info("Удалено {} ссылок для чата {} с url {}", keysToRemove.size(), chatId, url);
     }
 
     public List<Link> findAll() {

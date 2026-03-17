@@ -17,18 +17,18 @@ public class TelegramSender {
         try {
             telegramBot.execute(request);
             log.atDebug()
-                .setMessage("Сообщение успешно отправлено")
-                .addKeyValue("chatId", chatId)
-                .addKeyValue("messageLength", msg.length())
-                .addKeyValue("messagePreview", msg.substring(0, Math.min(msg.length(), 50)))
-                .log();
+                    .setMessage("Сообщение успешно отправлено")
+                    .addKeyValue("chatId", chatId)
+                    .addKeyValue("messageLength", msg.length())
+                    .addKeyValue("messagePreview", msg.substring(0, Math.min(msg.length(), 50)))
+                    .log();
         } catch (Exception e) {
             log.atError()
-                .setMessage("Ошибка при отправке сообщения")
-                .addKeyValue("chatId", chatId)
-                .addKeyValue("errorType", e.getClass().getSimpleName())
-                .addKeyValue("errorMessage", e.getMessage())
-                .log();
+                    .setMessage("Ошибка при отправке сообщения")
+                    .addKeyValue("chatId", chatId)
+                    .addKeyValue("errorType", e.getClass().getSimpleName())
+                    .addKeyValue("errorMessage", e.getMessage())
+                    .log();
         }
     }
 }

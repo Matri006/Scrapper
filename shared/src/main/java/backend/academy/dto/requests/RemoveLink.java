@@ -1,6 +1,5 @@
 package backend.academy.dto.requests;
 
-
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

@@ -7,7 +7,7 @@ import backend.academy.linktracker.bot.services.TelegramSender;
 import org.springframework.stereotype.Component;
 
 @Component
-public class HelpHandler extends Handler{
+public class HelpHandler extends Handler {
 
     public HelpHandler(TelegramSender telegramSender) {
         super(telegramSender);

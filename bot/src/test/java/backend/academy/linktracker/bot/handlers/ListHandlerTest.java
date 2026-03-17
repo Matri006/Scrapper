@@ -16,12 +16,16 @@ class ListHandlerTest {
 
     @Mock
     private TelegramSender telegramSender;
+
     @Mock
     private RestClient restClient;
+
     @Mock
     private RestClient.RequestHeadersUriSpec requestHeadersUriSpec;
+
     @Mock
     private RestClient.RequestHeadersSpec requestHeadersSpec;
+
     @Mock
     private RestClient.ResponseSpec responseSpec;
 

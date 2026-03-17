@@ -1,5 +1,8 @@
 package backend.academy.linktracker.bot.handlers;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.mockito.Mockito.verify;
+
 import backend.academy.linktracker.bot.enums.Commands;
 import backend.academy.linktracker.bot.enums.Responses;
 import backend.academy.linktracker.bot.services.TelegramSender;
@@ -11,9 +14,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
-import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 public class HelpHandlerTest {

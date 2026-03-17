@@ -10,18 +10,18 @@ import org.springframework.web.client.RestClient;
 @Configuration
 public class ClientConfig {
     @Bean
-    public RestClient gitHubRestClient(GithubProperties githubProperties){
+    public RestClient gitHubRestClient(GithubProperties githubProperties) {
         return RestClient.builder()
-            .baseUrl("https://api.github.com")
-            .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + githubProperties.getToken())
-            .build();
+                .baseUrl("https://api.github.com")
+                .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + githubProperties.getToken())
+                .build();
     }
 
     @Bean
-    public RestClient stackOverFlowRestClient(StackoverflowProperties stackoverflowProperties){
+    public RestClient stackOverFlowRestClient(StackoverflowProperties stackoverflowProperties) {
         return RestClient.builder()
-            .baseUrl("https://api.stackexchange.com/2.3")
-            .defaultHeader(HttpHeaders.ACCEPT, "application/json")
-            .build();
+                .baseUrl("https://api.stackexchange.com/2.3")
+                .defaultHeader(HttpHeaders.ACCEPT, "application/json")
+                .build();
     }
 }

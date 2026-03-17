@@ -1,18 +1,17 @@
 package backend.academy.linktracker.bot.services;
 
-
 import backend.academy.linktracker.bot.enums.BotState;
 import backend.academy.linktracker.bot.enums.Commands;
 import backend.academy.linktracker.bot.services.handlers.DefaultHandler;
 import backend.academy.linktracker.bot.services.handlers.Handler;
 import jakarta.annotation.PostConstruct;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
@@ -27,14 +26,11 @@ public class UpdateService {
     @PostConstruct
     public void init() {
         commandHandlers = handlers.stream()
-            .filter(h -> h.getCommand() != null)
-            .collect(Collectors.toMap(
-                Handler::getCommand,
-                Function.identity()
-            ));
+                .filter(h -> h.getCommand() != null)
+                .collect(Collectors.toMap(Handler::getCommand, Function.identity()));
     }
 
-    public void dispatch(Long chatId, String text, Commands command){
+    public void dispatch(Long chatId, String text, Commands command) {
         BotState currentState = stateService.getState(chatId);
         logDebug(chatId, text, command, currentState);
         if (isInNonIdleState(currentState)) {
@@ -104,19 +100,19 @@ public class UpdateService {
 
     private void handleUnknownCommand(Long chatId, String text) {
         log.atWarn()
-            .setMessage("Неизвестная команда")
-            .addKeyValue("chatId", chatId)
-            .addKeyValue("command", "null")
-            .log();
+                .setMessage("Неизвестная команда")
+                .addKeyValue("chatId", chatId)
+                .addKeyValue("command", "null")
+                .log();
         defaultHandler.handle(chatId, text);
     }
 
     private void logCommandProcessing(Long chatId, Commands command) {
         log.atDebug()
-            .setMessage("Обработка сообщения")
-            .addKeyValue("chatId", chatId)
-            .addKeyValue("command", command.name())
-            .log();
+                .setMessage("Обработка сообщения")
+                .addKeyValue("chatId", chatId)
+                .addKeyValue("command", command.name())
+                .log();
     }
 
     private void executeCommandHandler(Long chatId, Commands command) {
@@ -130,11 +126,11 @@ public class UpdateService {
 
     private void logDebug(Long chatId, String text, Commands command, BotState state) {
         log.atDebug()
-            .setMessage("Обработка сообщения")
-            .addKeyValue("chatId", chatId)
-            .addKeyValue("command", command != null ? command.name() : "null")
-            .addKeyValue("text", text)
-            .addKeyValue("state", state)
-            .log();
+                .setMessage("Обработка сообщения")
+                .addKeyValue("chatId", chatId)
+                .addKeyValue("command", command != null ? command.name() : "null")
+                .addKeyValue("text", text)
+                .addKeyValue("state", state)
+                .log();
     }
 }

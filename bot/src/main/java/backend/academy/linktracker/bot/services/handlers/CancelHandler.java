@@ -8,7 +8,7 @@ import backend.academy.linktracker.bot.services.TelegramSender;
 import org.springframework.stereotype.Component;
 
 @Component
-public class CancelHandler extends Handler{
+public class CancelHandler extends Handler {
     private final StateService stateService;
 
     public CancelHandler(TelegramSender telegramSender, StateService stateService) {

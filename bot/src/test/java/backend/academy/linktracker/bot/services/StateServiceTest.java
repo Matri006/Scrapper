@@ -1,10 +1,10 @@
 package backend.academy.linktracker.bot.services;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import backend.academy.linktracker.bot.enums.BotState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import java.util.concurrent.ConcurrentHashMap;
-import static org.junit.jupiter.api.Assertions.*;
 
 class StateServiceTest {
 

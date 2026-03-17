@@ -8,6 +8,7 @@ public enum Types {
     STACKOVERFLOW("https://stackoverflow.com/");
 
     private String name;
+
     Types(String name) {
         this.name = name;
     }

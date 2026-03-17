@@ -1,5 +1,7 @@
 package backend.academy.linktracker.bot.handlers;
 
+import static org.mockito.Mockito.*;
+
 import backend.academy.linktracker.bot.enums.BotState;
 import backend.academy.linktracker.bot.enums.Commands;
 import backend.academy.linktracker.bot.enums.Responses;
@@ -11,13 +13,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class TrackHandlerTest {
 
     @Mock
     private TelegramSender telegramSender;
+
     @Mock
     private StateService stateService;
 

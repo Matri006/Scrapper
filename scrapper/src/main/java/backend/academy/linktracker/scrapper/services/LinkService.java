@@ -6,11 +6,11 @@ import backend.academy.dto.responses.LinkResponse;
 import backend.academy.dto.responses.ListLink;
 import backend.academy.linktracker.scrapper.entity.Link;
 import backend.academy.linktracker.scrapper.repositories.LinkRepository;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -22,12 +22,10 @@ public class LinkService {
         List<Link> userLinks = linkRepository.findByChatId(chatId);
         if (tag != null && !tag.isEmpty()) {
             userLinks = userLinks.stream()
-                .filter(link -> link.getTags() != null && link.getTags().contains(tag))
-                .toList();
+                    .filter(link -> link.getTags() != null && link.getTags().contains(tag))
+                    .toList();
         }
-        List<LinkResponse> responses = userLinks.stream()
-            .map(this::toResponse)
-            .collect(Collectors.toList());
+        List<LinkResponse> responses = userLinks.stream().map(this::toResponse).collect(Collectors.toList());
         return new ListLink(chatId, responses);
     }
 
@@ -43,17 +41,14 @@ public class LinkService {
     public void removeLink(Long chatId, RemoveLink request) {
         linkRepository.remove(chatId, request.getLink());
         log.atInfo()
-            .setMessage("Ссылка удалена")
-            .addKeyValue("chatId", chatId)
-            .addKeyValue("URl", request.getLink()).log();
+                .setMessage("Ссылка удалена")
+                .addKeyValue("chatId", chatId)
+                .addKeyValue("URl", request.getLink())
+                .log();
     }
+
     private LinkResponse toResponse(Link link) {
-        return new LinkResponse(
-            link.getId(),
-            link.getUrl(),
-            link.getTags(),
-            link.getLastUpdated()
-        );
+        return new LinkResponse(link.getId(), link.getUrl(), link.getTags(), link.getLastUpdated());
     }
 
     public List<Link> getAllLinks() {

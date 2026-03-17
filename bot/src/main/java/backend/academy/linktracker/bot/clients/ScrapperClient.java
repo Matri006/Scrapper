@@ -4,13 +4,13 @@ import backend.academy.api.ScrapperApi;
 import backend.academy.dto.requests.AddLink;
 import backend.academy.dto.requests.RemoveLink;
 import backend.academy.dto.responses.ListLink;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
-import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
@@ -20,7 +20,6 @@ public class ScrapperClient implements ScrapperApi {
 
     @Value("${app.scrapper.base-url:http://localhost:8081}")
     private String baseUrl;
-
 
     @Override
     public void registerChat(Long chatId) {
@@ -39,10 +38,10 @@ public class ScrapperClient implements ScrapperApi {
     @Override
     public ListLink getLinks(Long chatId, String tag) {
         String url = UriComponentsBuilder.fromUriString(getFullUrl("/api/scrapper/get-links"))
-            .queryParam("chatId", chatId)
-            .queryParamIfPresent("tag", Optional.ofNullable(tag))
-            .build()
-            .toUriString();
+                .queryParam("chatId", chatId)
+                .queryParamIfPresent("tag", Optional.ofNullable(tag))
+                .build()
+                .toUriString();
 
         log.info("Получены ссылки: GET {}", url);
         return restTemplate.getForObject(url, ListLink.class);
