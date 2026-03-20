@@ -4,6 +4,13 @@ server:
 spring:
   application:
     name: scrapper
+  datasource:
+    url: jdbc:postgresql://localhost:5432/link_tracker
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  liquibase:
+    change-log: classpath:migrations/master.xml
+
 
 app:
   stackoverflow:
@@ -13,7 +20,4 @@ app:
     token: ${GITHUB_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
   bot:
     base-url: ${BOT_BASE_URL:http://localhost:8080}
-
-grpc:
-  server:
-    port: 9090
+  access-type: SQL
