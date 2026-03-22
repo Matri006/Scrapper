@@ -2,23 +2,17 @@ package backend.academy.linktracker.scrapper.repositories;
 
 import backend.academy.linktracker.scrapper.entity.Chat;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Repository;
 
-@Repository
-public class ChatRepository {
 
-    private final Map<Long, Chat> chats = new ConcurrentHashMap<>();
+public interface ChatRepository {
+    Optional<Chat> findById(Long id);
 
-    public void save(Chat chat) {
-        chats.put(chat.getId(), chat);
-    }
+    void save(Chat chat);
 
-    public boolean exists(Long chatId) {
-        return chats.containsKey(chatId);
-    }
+    boolean exists(Long chatId);
 
-    public void removeChat(Long chatId) {
-        chats.remove(chatId);
-    }
+    void removeChat(Long chatId);
 }

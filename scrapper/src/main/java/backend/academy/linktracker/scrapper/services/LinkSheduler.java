@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import backend.academy.linktracker.scrapper.services.interfaces.LinkService;
 
 @Component
 @RequiredArgsConstructor
@@ -32,7 +33,7 @@ public class LinkSheduler {
                             link.getId(),
                             link.getUrl(),
                             "Обнаружено обновление по ссылке: " + link.getUrl(),
-                            List.of(link.getChatId()));
+                            List.of(link.getId()));
                     botClient.sendUpdate(update);
                 });
             } catch (Exception e) {

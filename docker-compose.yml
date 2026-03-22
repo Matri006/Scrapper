@@ -5,8 +5,8 @@ services:
     image: postgres:15
     container_name: link_tracker_db
     environment:
-      POSTGRES_DB: link_tracker
+      POSTGRES_DB: linktracker
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "5432:5432"
+      - "5433:5432"

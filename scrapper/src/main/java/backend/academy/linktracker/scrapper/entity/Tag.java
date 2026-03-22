@@ -28,5 +28,10 @@ public class Tag {
     @JoinColumn(name = "link_id")
     private Link link;
 
+    public Tag(String tag, Link link){
+        this.tag = tag;
+        this.link = link;
+    }
+
     public Tag(){}
 }

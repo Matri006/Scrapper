@@ -5,11 +5,16 @@ spring:
   application:
     name: scrapper
   datasource:
-    url: jdbc:postgresql://localhost:5432/link_tracker
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
+    url: jdbc:postgresql://localhost:5433/linktracker
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
   liquibase:
     change-log: classpath:migrations/master.xml
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
 
 
 app:
@@ -20,4 +25,4 @@ app:
     token: ${GITHUB_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
   bot:
     base-url: ${BOT_BASE_URL:http://localhost:8080}
-  access-type: SQL
+  access-type: ORM

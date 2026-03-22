@@ -10,6 +10,7 @@ import backend.academy.linktracker.scrapper.entity.Link;
 import backend.academy.linktracker.scrapper.repositories.LinkRepository;
 import java.time.LocalDateTime;
 import java.util.List;
+import backend.academy.linktracker.scrapper.services.interfaces.LinkService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

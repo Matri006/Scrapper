@@ -1,11 +1,14 @@
 package backend.academy.linktracker.scrapper.entity;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,15 +19,17 @@ import lombok.Setter;
 @Table(name = "users")
 public class Chat {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "registred_at")
-    private LocalDateTime registredAt;
+    @Column(name = "registered_at")
+    private LocalDateTime registeredAt;
+
+    @OneToMany(mappedBy = "chat", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Link> links;
 
     public Chat(Long id) {
         this.id = id;
-        registredAt = LocalDateTime.now();
+        registeredAt = LocalDateTime.now();
     }
 
     public Chat(){}

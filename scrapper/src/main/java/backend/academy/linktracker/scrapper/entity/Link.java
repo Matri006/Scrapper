@@ -8,6 +8,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Getter;
@@ -25,11 +27,12 @@ public class Link {
     @Column(name = "url")
     private String url;
 
-    @OneToMany(mappedBy = "link", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<String> tags;
+    @ManyToOne
+    @JoinColumn(name = "chat_id", nullable = false)
+    private Chat chat;
 
-    @Column(name = "chatId")
-    private Long chatId;
+    @OneToMany(mappedBy = "link", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Tag> tags;
 
     @Column(name = "last_updated")
     private LocalDateTime lastUpdated;
@@ -40,10 +43,17 @@ public class Link {
     @Column(name = "type")
     private String type;
 
-    public Link(String url, List<String> tags, Long chatId) {
+    public Link(String url, List<Tag> tags, Chat chat) {
         this.url = url;
         this.tags = tags;
-        this.chatId = chatId;
+        this.chat = chat;
+        this.lastUpdated = LocalDateTime.now();
+        this.lastChecked = LocalDateTime.now();
+    }
+
+    public Link(String url, Chat chat) {
+        this.url = url;
+        this.chat = chat;
         this.lastUpdated = LocalDateTime.now();
         this.lastChecked = LocalDateTime.now();
     }

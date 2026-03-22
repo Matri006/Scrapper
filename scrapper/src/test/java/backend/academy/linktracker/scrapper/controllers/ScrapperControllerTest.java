@@ -4,8 +4,8 @@ import static org.mockito.Mockito.*;
 
 import backend.academy.dto.requests.AddLink;
 import backend.academy.dto.requests.RemoveLink;
-import backend.academy.linktracker.scrapper.services.ChatService;
-import backend.academy.linktracker.scrapper.services.LinkService;
+import backend.academy.linktracker.scrapper.services.interfaces.ChatService;
+import backend.academy.linktracker.scrapper.services.interfaces.LinkService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
