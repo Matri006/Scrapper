@@ -13,18 +13,24 @@ import backend.academy.linktracker.scrapper.services.interfaces.LinkService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 @ConditionalOnProperty(name = "app.access-type", havingValue = "ORM")
 public class OrmLinkService implements LinkService {
     private final LinkRepository linkRepository;
     private final ChatRepository chatRepository;
+
+    public OrmLinkService(@Qualifier("OrmLinkRepository") LinkRepository linkRepository,
+                          @Qualifier("OrmChatRepository") ChatRepository chatRepository){
+        this.linkRepository = linkRepository;
+        this.chatRepository = chatRepository;
+    }
 
     @Override
     public ListLink getLinks(Long chatId, String tag) {

@@ -6,15 +6,19 @@ import backend.academy.linktracker.scrapper.services.interfaces.ChatService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 @ConditionalOnProperty(name = "app.access-type", havingValue = "ORM")
 public class OrmChatService implements ChatService {
     private final ChatRepository chatRepository;
+
+    public OrmChatService(@Qualifier("OrmChatRepository") ChatRepository chatRepository){
+        this.chatRepository = chatRepository;
+    }
 
     @Override
     @Transactional

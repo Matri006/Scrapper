@@ -2,8 +2,12 @@
     xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 
-    <changeSet id="1" author="student">
+    <changeSet id="1" author="maria">
         <sqlFile path="001-init-schema.sql"
+                 relativeToChangelogFile="true"/>
+    </changeSet>
+    <changeSet id="2" author="maria">
+        <sqlFile path="002-add-indexes.sql"
                  relativeToChangelogFile="true"/>
     </changeSet>
 
