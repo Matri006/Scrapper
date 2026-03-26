@@ -3,6 +3,7 @@ package backend.academy.linktracker.scrapper.services;
 import backend.academy.linktracker.scrapper.clients.BotClient;
 import backend.academy.linktracker.scrapper.dto.LinkUpdate;
 import backend.academy.linktracker.scrapper.entity.Link;
+import backend.academy.linktracker.scrapper.services.interfaces.LinkService;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -10,7 +11,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import backend.academy.linktracker.scrapper.services.interfaces.LinkService;
 
 @Component
 @RequiredArgsConstructor

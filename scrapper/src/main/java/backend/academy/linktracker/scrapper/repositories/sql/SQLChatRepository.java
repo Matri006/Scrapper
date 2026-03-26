@@ -2,11 +2,11 @@ package backend.academy.linktracker.scrapper.repositories.sql;
 
 import backend.academy.linktracker.scrapper.entity.Chat;
 import backend.academy.linktracker.scrapper.repositories.ChatRepository;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
-import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
@@ -18,6 +18,7 @@ public class SQLChatRepository implements ChatRepository {
         chat.setRegisteredAt(rs.getTimestamp("registered_at").toLocalDateTime());
         return chat;
     };
+
     @Override
     public Optional<Chat> findById(Long id) {
         String sql = "select id, registered_at from users where id = ?";
@@ -32,7 +33,8 @@ public class SQLChatRepository implements ChatRepository {
 
     @Override
     public void save(Chat chat) {
-        String sql = "insert into users (id, registered_at) values (?, ?) on conflict (id) do update set registered_at = excluded.registered_at";
+        String sql =
+                "insert into users (id, registered_at) values (?, ?) on conflict (id) do update set registered_at = excluded.registered_at";
         jdbcTemplate.update(sql, chat.getId(), chat.getRegisteredAt());
     }
 

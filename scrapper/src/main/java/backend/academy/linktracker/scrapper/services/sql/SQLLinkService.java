@@ -12,12 +12,12 @@ import backend.academy.linktracker.scrapper.repositories.LinkRepository;
 import backend.academy.linktracker.scrapper.repositories.TagRepository;
 import backend.academy.linktracker.scrapper.services.interfaces.LinkService;
 import jakarta.transaction.Transactional;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Service
 @Slf4j
@@ -27,19 +27,19 @@ public class SQLLinkService implements LinkService {
     private final ChatRepository chatRepository;
     private final TagRepository tagRepository;
 
-    public SQLLinkService(@Qualifier("SQLinkRepository") LinkRepository linkRepository,
-                          @Qualifier("SQLChatRepository") ChatRepository chatRepository,
-                          @Qualifier("SQLTagRepository") TagRepository tagRepository){
+    public SQLLinkService(
+            @Qualifier("SQLinkRepository") LinkRepository linkRepository,
+            @Qualifier("SQLChatRepository") ChatRepository chatRepository,
+            @Qualifier("SQLTagRepository") TagRepository tagRepository) {
         this.linkRepository = linkRepository;
         this.chatRepository = chatRepository;
         this.tagRepository = tagRepository;
     }
+
     @Override
     public ListLink getLinks(Long chatId, String tag) {
         List<Link> userLinks = linkRepository.findByChatId(chatId);
-        List<LinkResponse> responses = userLinks.stream()
-            .map(this::toResponse)
-            .toList();
+        List<LinkResponse> responses = userLinks.stream().map(this::toResponse).toList();
         return new ListLink(chatId, responses);
     }
 
@@ -49,8 +49,7 @@ public class SQLLinkService implements LinkService {
         if (linkRepository.existByUrlAndChatId(request.getLink(), chatId)) {
             throw new RuntimeException("Ссылка уже существует");
         }
-        Chat chat = chatRepository.findById(chatId)
-            .orElseThrow(() -> new RuntimeException("Чат не найден"));
+        Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Чат не найден"));
         Link link = new Link(request.getLink(), chat);
         link = linkRepository.save(link);
         if (request.getTags() != null && !request.getTags().isEmpty()) {
@@ -79,10 +78,10 @@ public class SQLLinkService implements LinkService {
         tagRepository.deleteByLinkId(linkToRemove.getId());
         linkRepository.remove(chatId, request.getLink());
         log.atInfo()
-            .setMessage("Ссылка удалена")
-            .addKeyValue("chatId", chatId)
-            .addKeyValue("url", request.getLink())
-            .log();
+                .setMessage("Ссылка удалена")
+                .addKeyValue("chatId", chatId)
+                .addKeyValue("url", request.getLink())
+                .log();
     }
 
     @Override
@@ -97,16 +96,8 @@ public class SQLLinkService implements LinkService {
 
     private LinkResponse toResponse(Link link) {
         List<Tag> tags = tagRepository.findByLinkId(link.getId());
-        List<String> tagNames = tags == null
-            ? List.of()
-            : tags.stream()
-            .map(Tag::getTag)
-            .toList();
-        return new LinkResponse(
-            link.getId(),
-            link.getUrl(),
-            tagNames,
-            link.getLastUpdated()
-        );
+        List<String> tagNames =
+                tags == null ? List.of() : tags.stream().map(Tag::getTag).toList();
+        return new LinkResponse(link.getId(), link.getUrl(), tagNames, link.getLastUpdated());
     }
 }

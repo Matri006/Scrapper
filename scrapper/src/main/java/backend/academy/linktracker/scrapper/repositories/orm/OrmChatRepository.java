@@ -3,9 +3,9 @@ package backend.academy.linktracker.scrapper.repositories.orm;
 import backend.academy.linktracker.scrapper.entity.Chat;
 import backend.academy.linktracker.scrapper.repositories.ChatRepository;
 import backend.academy.linktracker.scrapper.repositories.orm.jpa.JpaChatRepository;
+import java.util.Optional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
-import java.util.Optional;
 
 @Repository
 @AllArgsConstructor

@@ -11,10 +11,9 @@ import backend.academy.linktracker.scrapper.entity.Link;
 import backend.academy.linktracker.scrapper.entity.Tag;
 import backend.academy.linktracker.scrapper.repositories.ChatRepository;
 import backend.academy.linktracker.scrapper.repositories.LinkRepository;
+import backend.academy.linktracker.scrapper.services.orm.OrmLinkService;
 import java.time.LocalDateTime;
 import java.util.List;
-import backend.academy.linktracker.scrapper.services.interfaces.LinkService;
-import backend.academy.linktracker.scrapper.services.orm.OrmLinkService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -47,9 +46,7 @@ class LinkServiceTest {
         testLink = new Link(URL, testChat);
         testLink.setId(1L);
         testLink.setLastUpdated(LocalDateTime.now());
-        List<Tag> tags = TAGS.stream()
-            .map(name -> new Tag(name, testLink))
-            .toList();
+        List<Tag> tags = TAGS.stream().map(name -> new Tag(name, testLink)).toList();
         testLink.setTags(tags);
     }
 

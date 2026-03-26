@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 public class SQLChatService implements ChatService {
     private final ChatRepository chatRepository;
 
-    public SQLChatService(@Qualifier("SQLChatRepository") ChatRepository chatRepository){
+    public SQLChatService(@Qualifier("SQLChatRepository") ChatRepository chatRepository) {
         this.chatRepository = chatRepository;
     }
 
@@ -24,17 +24,17 @@ public class SQLChatService implements ChatService {
     public void register(Long chatId) {
         if (chatRepository.exists(chatId)) {
             log.atWarn()
-                .setMessage("Чат уже зарегистрирован")
-                .addKeyValue("chatId", chatId)
-                .log();
+                    .setMessage("Чат уже зарегистрирован")
+                    .addKeyValue("chatId", chatId)
+                    .log();
             return;
         }
         chatRepository.save(new Chat(chatId));
 
         log.atInfo()
-            .setMessage("Чат зарегистрирован")
-            .addKeyValue("chatId", chatId)
-            .log();
+                .setMessage("Чат зарегистрирован")
+                .addKeyValue("chatId", chatId)
+                .log();
     }
 
     @Override
@@ -42,17 +42,14 @@ public class SQLChatService implements ChatService {
     public void remove(Long chatId) {
         if (!chatRepository.exists(chatId)) {
             log.atWarn()
-                .setMessage("Чат не найден")
-                .addKeyValue("chatId", chatId)
-                .log();
+                    .setMessage("Чат не найден")
+                    .addKeyValue("chatId", chatId)
+                    .log();
             return;
         }
 
         chatRepository.removeChat(chatId);
 
-        log.atInfo()
-            .setMessage("Чат удалён")
-            .addKeyValue("chatId", chatId)
-            .log();
+        log.atInfo().setMessage("Чат удалён").addKeyValue("chatId", chatId).log();
     }
 }

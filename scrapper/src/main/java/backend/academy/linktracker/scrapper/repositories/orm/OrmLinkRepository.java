@@ -3,15 +3,16 @@ package backend.academy.linktracker.scrapper.repositories.orm;
 import backend.academy.linktracker.scrapper.entity.Link;
 import backend.academy.linktracker.scrapper.repositories.LinkRepository;
 import backend.academy.linktracker.scrapper.repositories.orm.jpa.JpaLinkRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
 
 @Repository
 @RequiredArgsConstructor
 public class OrmLinkRepository implements LinkRepository {
     private final JpaLinkRepository repository;
+
     @Override
     public Link save(Link link) {
         return repository.save(link);

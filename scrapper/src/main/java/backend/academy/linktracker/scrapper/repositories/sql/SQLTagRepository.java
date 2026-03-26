@@ -3,15 +3,15 @@ package backend.academy.linktracker.scrapper.repositories.sql;
 import backend.academy.linktracker.scrapper.entity.Link;
 import backend.academy.linktracker.scrapper.entity.Tag;
 import backend.academy.linktracker.scrapper.repositories.TagRepository;
+import java.sql.PreparedStatement;
+import java.sql.Statement;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
-import java.sql.PreparedStatement;
-import java.sql.Statement;
-import java.util.List;
 
 @Repository
 @RequiredArgsConstructor
@@ -34,12 +34,14 @@ public class SQLTagRepository implements TagRepository {
         String sql = "insert into tags (link_id, tag) values (?, ?) returning id";
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
-        jdbcTemplate.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-            ps.setLong(1, tag.getLink().getId());
-            ps.setString(2, tag.getTag());
-            return ps;
-        }, keyHolder);
+        jdbcTemplate.update(
+                connection -> {
+                    PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+                    ps.setLong(1, tag.getLink().getId());
+                    ps.setString(2, tag.getTag());
+                    return ps;
+                },
+                keyHolder);
         if (keyHolder.getKey() != null) {
             tag.setId(keyHolder.getKey().longValue());
         }

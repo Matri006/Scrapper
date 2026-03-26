@@ -11,13 +11,12 @@ import backend.academy.linktracker.scrapper.repositories.ChatRepository;
 import backend.academy.linktracker.scrapper.repositories.LinkRepository;
 import backend.academy.linktracker.scrapper.services.interfaces.LinkService;
 import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Service
 @Slf4j
@@ -26,8 +25,9 @@ public class OrmLinkService implements LinkService {
     private final LinkRepository linkRepository;
     private final ChatRepository chatRepository;
 
-    public OrmLinkService(@Qualifier("OrmLinkRepository") LinkRepository linkRepository,
-                          @Qualifier("OrmChatRepository") ChatRepository chatRepository){
+    public OrmLinkService(
+            @Qualifier("OrmLinkRepository") LinkRepository linkRepository,
+            @Qualifier("OrmChatRepository") ChatRepository chatRepository) {
         this.linkRepository = linkRepository;
         this.chatRepository = chatRepository;
     }
@@ -39,17 +39,12 @@ public class OrmLinkService implements LinkService {
 
         if (tag != null && !tag.isEmpty()) {
             userLinks = userLinks.stream()
-                .filter(link ->
-                    link.getTags() != null &&
-                        link.getTags().stream()
-                            .anyMatch(t -> t.getTag().equals(tag))
-                )
-                .toList();
+                    .filter(link -> link.getTags() != null
+                            && link.getTags().stream().anyMatch(t -> t.getTag().equals(tag)))
+                    .toList();
         }
 
-        List<LinkResponse> responses = userLinks.stream()
-            .map(this::toResponse)
-            .toList();
+        List<LinkResponse> responses = userLinks.stream().map(this::toResponse).toList();
 
         return new ListLink(chatId, responses);
     }
@@ -62,8 +57,7 @@ public class OrmLinkService implements LinkService {
             throw new RuntimeException("Ссылка уже существует");
         }
 
-        Chat chat = chatRepository.findById(chatId)
-            .orElseThrow(() -> new RuntimeException("Чат не найден"));
+        Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Чат не найден"));
 
         Link link = new Link(request.getLink(), chat);
 
@@ -72,8 +66,8 @@ public class OrmLinkService implements LinkService {
             Link finalLink = link;
 
             List<Tag> tags = request.getTags().stream()
-                .map(tag -> new Tag(tag, finalLink))
-                .toList();
+                    .map(tag -> new Tag(tag, finalLink))
+                    .toList();
 
             link.setTags(tags);
         }
@@ -89,26 +83,19 @@ public class OrmLinkService implements LinkService {
         linkRepository.remove(chatId, request.getLink());
 
         log.atInfo()
-            .setMessage("Ссылка удалена")
-            .addKeyValue("chatId", chatId)
-            .addKeyValue("url", request.getLink())
-            .log();
+                .setMessage("Ссылка удалена")
+                .addKeyValue("chatId", chatId)
+                .addKeyValue("url", request.getLink())
+                .log();
     }
-
 
     private LinkResponse toResponse(Link link) {
 
         List<String> tags = link.getTags() == null
-            ? List.of()
-            : link.getTags().stream()
-            .map(Tag::getTag)
-            .toList();
+                ? List.of()
+                : link.getTags().stream().map(Tag::getTag).toList();
 
-        return new LinkResponse(
-            link.getId(),
-            link.getUrl(),
-            tags,
-            link.getLastUpdated());
+        return new LinkResponse(link.getId(), link.getUrl(), tags, link.getLastUpdated());
     }
 
     @Override

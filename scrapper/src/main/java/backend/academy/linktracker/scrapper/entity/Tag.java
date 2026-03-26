@@ -6,7 +6,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
@@ -28,10 +27,10 @@ public class Tag {
     @JoinColumn(name = "link_id")
     private Link link;
 
-    public Tag(String tag, Link link){
+    public Tag(String tag, Link link) {
         this.tag = tag;
         this.link = link;
     }
 
-    public Tag(){}
+    public Tag() {}
 }

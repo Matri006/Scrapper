@@ -4,14 +4,14 @@ import backend.academy.api.ScrapperApi;
 import backend.academy.dto.requests.AddLink;
 import backend.academy.dto.requests.RemoveLink;
 import backend.academy.dto.responses.ListLink;
+import backend.academy.linktracker.scrapper.services.interfaces.ChatService;
+import backend.academy.linktracker.scrapper.services.interfaces.LinkService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import backend.academy.linktracker.scrapper.services.interfaces.ChatService;
-import backend.academy.linktracker.scrapper.services.interfaces.LinkService;
 
 @RestController
 @Slf4j
