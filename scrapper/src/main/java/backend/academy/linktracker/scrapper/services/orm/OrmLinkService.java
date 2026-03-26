@@ -34,7 +34,18 @@ public class OrmLinkService implements LinkService {
 
     @Override
     public ListLink getLinks(Long chatId, String tag) {
+
         List<Link> userLinks = linkRepository.findByChatId(chatId);
+
+        if (tag != null && !tag.isEmpty()) {
+            userLinks = userLinks.stream()
+                .filter(link ->
+                    link.getTags() != null &&
+                        link.getTags().stream()
+                            .anyMatch(t -> t.getTag().equals(tag))
+                )
+                .toList();
+        }
 
         List<LinkResponse> responses = userLinks.stream()
             .map(this::toResponse)

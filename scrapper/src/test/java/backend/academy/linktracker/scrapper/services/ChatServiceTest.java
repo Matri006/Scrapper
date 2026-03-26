@@ -5,6 +5,7 @@ import static org.mockito.Mockito.*;
 import backend.academy.linktracker.scrapper.entity.Chat;
 import backend.academy.linktracker.scrapper.repositories.ChatRepository;
 import backend.academy.linktracker.scrapper.services.interfaces.ChatService;
+import backend.academy.linktracker.scrapper.services.orm.OrmChatService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -18,7 +19,7 @@ class ChatServiceTest {
     private ChatRepository chatRepository;
 
     @InjectMocks
-    private ChatService chatService;
+    private OrmChatService chatService;
 
     private final Long CHAT_ID = 12345L;
 

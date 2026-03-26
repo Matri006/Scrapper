@@ -8,10 +8,13 @@ import backend.academy.linktracker.scrapper.clients.StackOverflowClient;
 import backend.academy.linktracker.scrapper.dto.GitHubResponse;
 import backend.academy.linktracker.scrapper.dto.Item;
 import backend.academy.linktracker.scrapper.dto.StackOverflowResponse;
+import backend.academy.linktracker.scrapper.entity.Chat;
 import backend.academy.linktracker.scrapper.entity.Link;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -30,14 +33,21 @@ class LinkUpdateServiceTest {
     @InjectMocks
     private LinkUpdateService updateService;
 
+    private Chat testChat;
+
+    @BeforeEach
+    void setUp() {
+        testChat = new Chat(12345L);
+    }
+
     @Test
     void checkForUpdates_WithGitHubLink_ShouldCheckGitHub() {
         String url = "https://github.com/owner/repo";
-        Link link = new Link(url, List.of(), 12345L);
+        Link link = new Link(url, testChat);
         link.setLastUpdated(LocalDateTime.now().minusDays(1));
 
         GitHubResponse response = new GitHubResponse();
-        response.setUpdatedAt(LocalDateTime.now().toString());
+        response.setUpdatedAt(LocalDateTime.now().format(DateTimeFormatter.ISO_DATE_TIME));
 
         when(gitHabClient.fetchRepository("owner", "repo")).thenReturn(Optional.of(response));
 
@@ -50,11 +60,11 @@ class LinkUpdateServiceTest {
     void checkForUpdates_WithGitHubLinkAndNoUpdate_ShouldReturnEmpty() {
         String url = "https://github.com/owner/repo";
         LocalDateTime lastUpdate = LocalDateTime.now();
-        Link link = new Link(url, List.of(), 12345L);
+        Link link = new Link(url, testChat);
         link.setLastUpdated(lastUpdate);
 
         GitHubResponse response = new GitHubResponse();
-        response.setUpdatedAt(lastUpdate.toString());
+        response.setUpdatedAt(lastUpdate.format(DateTimeFormatter.ISO_DATE_TIME));
 
         when(gitHabClient.fetchRepository("owner", "repo")).thenReturn(Optional.of(response));
 
@@ -66,7 +76,7 @@ class LinkUpdateServiceTest {
     @Test
     void checkForUpdates_WithStackOverflowLink_ShouldCheckStackOverflow() {
         String url = "https://stackoverflow.com/questions/12345";
-        Link link = new Link(url, List.of(), 12345L);
+        Link link = new Link(url, testChat);
         link.setLastUpdated(LocalDateTime.now().minusDays(1));
 
         Item item = new Item();
@@ -85,7 +95,7 @@ class LinkUpdateServiceTest {
     @Test
     void checkForUpdates_WithUnsupportedLink_ShouldReturnEmpty() {
         String url = "https://example.com";
-        Link link = new Link(url, List.of(), 12345L);
+        Link link = new Link(url, testChat);
 
         Optional<LocalDateTime> result = updateService.checkForUpdates(link);
 
@@ -96,7 +106,7 @@ class LinkUpdateServiceTest {
     @Test
     void checkForUpdates_WithInvalidGitHubUrl_ShouldReturnEmpty() {
         String url = "https://github.com/onlyowner";
-        Link link = new Link(url, List.of(), 12345L);
+        Link link = new Link(url, testChat);
 
         Optional<LocalDateTime> result = updateService.checkForUpdates(link);
 
@@ -107,7 +117,7 @@ class LinkUpdateServiceTest {
     @Test
     void checkForUpdates_WithInvalidStackOverflowUrl_ShouldReturnEmpty() {
         String url = "https://stackoverflow.com/questions/";
-        Link link = new Link(url, List.of(), 12345L);
+        Link link = new Link(url, testChat);
 
         Optional<LocalDateTime> result = updateService.checkForUpdates(link);
 

@@ -38,6 +38,7 @@ public class SQLChatService implements ChatService {
     }
 
     @Override
+    @Transactional
     public void remove(Long chatId) {
         if (!chatRepository.exists(chatId)) {
             log.atWarn()
