@@ -17,6 +17,8 @@ import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -92,6 +94,16 @@ public class SQLLinkService implements LinkService {
     @Override
     public void updateLastUpdated(Long linkId, LocalDateTime lastUpdated) {
         linkRepository.updateLastUpdated(linkId, lastUpdated);
+    }
+
+    @Override
+    public Page<Link> getLinksPage(Long chatId, Pageable pageable) {
+        return linkRepository.findByChatId(chatId, pageable);
+    }
+
+    @Override
+    public Page<Link> getAllLinksWithPagination(Pageable pageable) {
+        return linkRepository.findAll(pageable);
     }
 
     private LinkResponse toResponse(Link link) {

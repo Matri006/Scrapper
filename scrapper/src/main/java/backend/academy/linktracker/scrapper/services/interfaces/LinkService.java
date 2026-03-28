@@ -6,6 +6,8 @@ import backend.academy.dto.responses.ListLink;
 import backend.academy.linktracker.scrapper.entity.Link;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface LinkService {
     ListLink getLinks(Long chatId, String tag);
@@ -17,4 +19,8 @@ public interface LinkService {
     List<Link> getAllLinks();
 
     void updateLastUpdated(Long linkId, LocalDateTime lastUpdated);
+
+    Page<Link> getLinksPage(Long chatId, Pageable pageable);
+
+    Page<Link> getAllLinksWithPagination(Pageable pageable);
 }

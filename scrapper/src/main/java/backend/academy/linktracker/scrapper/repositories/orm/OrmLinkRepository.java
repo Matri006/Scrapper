@@ -6,6 +6,8 @@ import backend.academy.linktracker.scrapper.repositories.orm.jpa.JpaLinkReposito
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -44,5 +46,15 @@ public class OrmLinkRepository implements LinkRepository {
             link.setLastUpdated(lastUpdated);
             repository.save(link);
         });
+    }
+
+    @Override
+    public Page<Link> findByChatId(Long chatId, Pageable pageable) {
+        return repository.findByChatId(chatId, pageable);
+    }
+
+    @Override
+    public Page<Link> findAll(Pageable pageable) {
+        return repository.findAll(pageable);
     }
 }

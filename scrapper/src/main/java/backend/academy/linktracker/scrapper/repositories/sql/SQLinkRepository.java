@@ -10,6 +10,9 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -110,5 +113,47 @@ public class SQLinkRepository implements LinkRepository {
     public void updateLastUpdated(Long id, LocalDateTime lastUpdated) {
         String sql = "update links set last_updated = ? where id = ?";
         jdbcTemplate.update(sql, lastUpdated, id);
+    }
+
+    @Override
+    public Page<Link> findByChatId(Long chatId, Pageable pageable) {
+        String countSql = "SELECT COUNT(*) FROM links WHERE chat_id = ?";
+        Long total = jdbcTemplate.queryForObject(countSql, Long.class, chatId);
+        String orderBy = "id ASC";
+        if (pageable.getSort().isSorted()) {
+            orderBy = pageable.getSort().stream()
+                    .map(order ->
+                            order.getProperty() + " " + order.getDirection().name())
+                    .reduce((a, b) -> a + ", " + b)
+                    .orElse("id ASC");
+        }
+
+        String sql = "SELECT id, url, chat_id, last_updated, last_checked, type FROM links " + "WHERE chat_id = ? "
+                + "ORDER BY "
+                + orderBy + " " + "LIMIT ? OFFSET ?";
+
+        List<Link> content =
+                jdbcTemplate.query(sql, linkRowMapper, chatId, pageable.getPageSize(), pageable.getOffset());
+        return new PageImpl<>(content, pageable, total != null ? total : 0);
+    }
+
+    @Override
+    public Page<Link> findAll(Pageable pageable) {
+        String countSql = "SELECT COUNT(*) FROM links";
+        Long total = jdbcTemplate.queryForObject(countSql, Long.class);
+        String orderBy = "id ASC";
+        if (pageable.getSort().isSorted()) {
+            orderBy = pageable.getSort().stream()
+                    .map(order ->
+                            order.getProperty() + " " + order.getDirection().name())
+                    .reduce((a, b) -> a + ", " + b)
+                    .orElse("id ASC");
+        }
+
+        String sql = "SELECT id, url, chat_id, last_updated, last_checked, type FROM links " + "ORDER BY " + orderBy
+                + " " + "LIMIT ? OFFSET ?";
+
+        List<Link> content = jdbcTemplate.query(sql, linkRowMapper, pageable.getPageSize(), pageable.getOffset());
+        return new PageImpl<>(content, pageable, total != null ? total : 0);
     }
 }

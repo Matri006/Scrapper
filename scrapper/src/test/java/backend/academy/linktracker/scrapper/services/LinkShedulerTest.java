@@ -17,6 +17,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 
 @ExtendWith(MockitoExtension.class)
 class LinkShedulerTest {
@@ -49,7 +52,8 @@ class LinkShedulerTest {
 
     @Test
     void updateLinks_WhenNoLinks_ShouldDoNothing() {
-        when(linkService.getAllLinks()).thenReturn(List.of());
+        Page<Link> emptyPage = new PageImpl<>(List.of());
+        when(linkService.getAllLinksWithPagination(any(Pageable.class))).thenReturn(emptyPage);
 
         linkSheduler.updateLinks();
 
@@ -59,10 +63,10 @@ class LinkShedulerTest {
     @Test
     void updateLinks_WhenLinkHasUpdate_ShouldSendNotification() {
         LocalDateTime newDate = LocalDateTime.now();
+        Page<Link> page = new PageImpl<>(List.of(testLink));
 
-        when(linkService.getAllLinks()).thenReturn(List.of(testLink));
+        when(linkService.getAllLinksWithPagination(any(Pageable.class))).thenReturn(page);
         when(updateService.checkForUpdates(testLink)).thenReturn(Optional.of(newDate));
-
         linkSheduler.updateLinks();
 
         verify(linkService).updateLastUpdated(testLink.getId(), newDate);
@@ -71,7 +75,9 @@ class LinkShedulerTest {
 
     @Test
     void updateLinks_WhenLinkHasNoUpdate_ShouldNotSendNotification() {
-        when(linkService.getAllLinks()).thenReturn(List.of(testLink));
+        Page<Link> page = new PageImpl<>(List.of(testLink));
+
+        when(linkService.getAllLinksWithPagination(any(Pageable.class))).thenReturn(page);
         when(updateService.checkForUpdates(testLink)).thenReturn(Optional.empty());
 
         linkSheduler.updateLinks();
@@ -87,10 +93,10 @@ class LinkShedulerTest {
         link2.setId(2L);
         link2.setLastUpdated(LocalDateTime.now().minusDays(1));
         link2.setTags(List.of(new Tag("tag", link2)));
-
         LocalDateTime newDate = LocalDateTime.now();
+        Page<Link> page = new PageImpl<>(List.of(link1, link2));
 
-        when(linkService.getAllLinks()).thenReturn(List.of(link1, link2));
+        when(linkService.getAllLinksWithPagination(any(Pageable.class))).thenReturn(page);
         when(updateService.checkForUpdates(link1)).thenThrow(new RuntimeException("Error"));
         when(updateService.checkForUpdates(link2)).thenReturn(Optional.of(newDate));
 
