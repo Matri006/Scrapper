@@ -13,7 +13,7 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
-@Repository
+@Repository("SQLTagRepository")
 @RequiredArgsConstructor
 public class SQLTagRepository implements TagRepository {
     private final JdbcTemplate jdbcTemplate;

@@ -40,15 +40,15 @@ class ScrapperControllerTest {
 
     @Test
     void getLinks_WithoutTag_ShouldCallLinkService() {
-        controller.getLinks(CHAT_ID, null);
-        verify(linkService).getLinks(CHAT_ID, null);
+        controller.getLinks(CHAT_ID, null, 10, 0);
+        verify(linkService).getLinks(CHAT_ID, null, 10, 0);
     }
 
     @Test
     void getLinks_WithTag_ShouldCallLinkService() {
         String tag = "test";
-        controller.getLinks(CHAT_ID, tag);
-        verify(linkService).getLinks(CHAT_ID, tag);
+        controller.getLinks(CHAT_ID, tag, 10, 0);
+        verify(linkService).getLinks(CHAT_ID, tag, 10, 0);
     }
 
     @Test

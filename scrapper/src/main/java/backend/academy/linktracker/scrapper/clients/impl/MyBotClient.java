@@ -26,7 +26,7 @@ public class MyBotClient implements BotClient {
                 .addKeyValue("url", url)
                 .addKeyValue("linkId", update.getId())
                 .addKeyValue("linkUrl", update.getUrl())
-                .addKeyValue("chatsCount", update.getChatIds().size())
+                .addKeyValue("chatId", update.getChatId())
                 .log("Отправка уведомления в бот");
 
         try {

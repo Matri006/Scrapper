@@ -5,12 +5,15 @@ import backend.academy.linktracker.scrapper.repositories.LinkRepository;
 import backend.academy.linktracker.scrapper.repositories.orm.jpa.JpaLinkRepository;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.stereotype.Repository;
 
-@Repository
+@Repository("OrmLinkRepository")
 @RequiredArgsConstructor
 public class OrmLinkRepository implements LinkRepository {
     private final JpaLinkRepository repository;
@@ -21,18 +24,20 @@ public class OrmLinkRepository implements LinkRepository {
     }
 
     @Override
-    public List<Link> findByChatId(Long chatId) {
-        return repository.findById(chatId).stream().toList();
+    public Page<Link> findByChatId(Long chatId) {
+        Optional<Link> linkOpt = repository.findByChatId(chatId);
+        List<Link> links = linkOpt.map(List::of).orElse(List.of());
+        return new PageImpl<>(links);
     }
 
     @Override
     public boolean existByUrlAndChatId(String url, Long chatId) {
-        return repository.findByUrlAndId(url, chatId).isPresent();
+        return repository.existsByUrlAndChatId(url, chatId);
     }
 
     @Override
     public void remove(Long chatId, String url) {
-        repository.deleteByUrlAndId(url, chatId);
+        repository.deleteByUrlAndChatId(url, chatId);
     }
 
     @Override

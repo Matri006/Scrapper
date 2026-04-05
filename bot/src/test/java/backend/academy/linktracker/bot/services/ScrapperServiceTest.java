@@ -52,11 +52,11 @@ class ScrapperServiceTest {
         String tag = "test-tag";
         ListLink expectedResponse = new ListLink();
 
-        when(scrapperClient.getLinks(CHAT_ID, tag)).thenReturn(expectedResponse);
+        when(scrapperClient.getLinks(CHAT_ID, tag, 10, 0)).thenReturn(expectedResponse);
 
         ListLink result = scrapperService.getLinks(CHAT_ID, tag);
 
-        verify(scrapperClient).getLinks(CHAT_ID, tag);
+        verify(scrapperClient).getLinks(CHAT_ID, tag, 10, 0);
         assert result == expectedResponse;
     }
 
@@ -64,11 +64,11 @@ class ScrapperServiceTest {
     void getLinksWithoutTagTest() {
         ListLink expectedResponse = new ListLink();
 
-        when(scrapperClient.getLinks(CHAT_ID, null)).thenReturn(expectedResponse);
+        when(scrapperClient.getLinks(CHAT_ID, null, 10, 0)).thenReturn(expectedResponse);
 
         ListLink result = scrapperService.getLinks(CHAT_ID, null);
 
-        verify(scrapperClient).getLinks(CHAT_ID, null);
+        verify(scrapperClient).getLinks(CHAT_ID, null, 10, 0);
         assert result == expectedResponse;
     }
 

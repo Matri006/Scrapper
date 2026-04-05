@@ -23,4 +23,6 @@ public interface LinkService {
     Page<Link> getLinksPage(Long chatId, Pageable pageable);
 
     Page<Link> getAllLinksWithPagination(Pageable pageable);
+
+    ListLink getLinks(Long chatId, String tag, int page, int size);
 }

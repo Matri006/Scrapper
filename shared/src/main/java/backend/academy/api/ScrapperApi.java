@@ -18,13 +18,16 @@ public interface ScrapperApi {
     @DeleteMapping("/tg-chat/{id}")
     void removeChat(@PathVariable("id") Long chatId);
 
-    @GetMapping("/links")
-    ListLink getLinks(
-            @RequestHeader("Tg-Chat-Id") Long chatId, @RequestParam(value = "tag", required = false) String tag);
-
     @PostMapping("/links")
     AddLink addLink(@RequestHeader("Tg-Chat-Id") Long chatId, @RequestBody AddLink request);
 
     @DeleteMapping("/links")
     void removeLink(@RequestHeader("Tg-Chat-Id") Long chatId, @RequestBody RemoveLink request);
+
+    @GetMapping("/links")
+    ListLink getLinks(
+        @RequestHeader("Tg-Chat-Id") Long chatId,
+        @RequestParam(value = "tag", required = false) String tag,
+        @RequestParam(value = "page", defaultValue = "0") int page,
+        @RequestParam(value = "size", defaultValue = "10") int size);
 }

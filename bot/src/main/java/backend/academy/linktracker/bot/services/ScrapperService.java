@@ -34,7 +34,7 @@ public class ScrapperService {
                 .addKeyValue("chatId", chatId)
                 .addKeyValue("tag", tag)
                 .log();
-        return scrapperClient.getLinks(chatId, tag);
+        return scrapperClient.getLinks(chatId, tag, 10, 0);
     }
 
     public AddLink addLink(Long chatId, String url, List<String> tags) {

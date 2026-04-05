@@ -6,16 +6,19 @@ import backend.academy.dto.responses.ListLink;
 import backend.academy.linktracker.scrapper.TestcontainersConfiguration;
 import backend.academy.linktracker.scrapper.services.interfaces.ChatService;
 import backend.academy.linktracker.scrapper.services.interfaces.LinkService;
-import java.util.List;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.TestPropertySource;
 
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
 @SpringBootTest
 @TestPropertySource(properties = "app.access-type=SQL")
-public class SQLLinkService extends TestcontainersConfiguration {
+class SQLLinkServiceTest extends TestcontainersConfiguration {
+
     @Autowired
     private ChatService chatService;
 
@@ -23,36 +26,39 @@ public class SQLLinkService extends TestcontainersConfiguration {
     private LinkService linkService;
 
     @Test
-    void addLink_sqlImplementation_shouldSaveLink() {
-
+    void addLink_shouldSaveLink() {
+        //Arrange
         Long chatId = 10L;
         chatService.register(chatId);
+        AddLink request = new AddLink(
+            "https://stackoverflow.com/questions/123456",
+            List.of("java")
+        );
 
-        AddLink request = new AddLink("https://stackoverflow.com/questions/123456", List.of("java"));
-
+        //Act
         linkService.addLink(chatId, request);
-
         ListLink result = linkService.getLinks(chatId, null);
 
-        Assertions.assertEquals(1, result.getResponse().size());
+        //Assert
+        assertEquals(1, result.getResponse().size());
     }
 
     @Test
-    void removeLink_sqlImplementation_shouldDeleteLink() {
-
+    void removeLink_shouldDeleteLink() {
+        //Arrange
         Long chatId = 11L;
         chatService.register(chatId);
+        AddLink request = new AddLink(
+            "https://stackoverflow.com/questions/999",
+            List.of("sql")
+        );
 
-        AddLink request = new AddLink("https://stackoverflow.com/questions/999", List.of("sql"));
-
+        //Act
         linkService.addLink(chatId, request);
-
-        RemoveLink removeRequest = new RemoveLink("https://stackoverflow.com/questions/999");
-
-        linkService.removeLink(chatId, removeRequest);
-
+        linkService.removeLink(chatId, new RemoveLink(request.getLink()));
         ListLink result = linkService.getLinks(chatId, null);
 
-        Assertions.assertEquals(0, result.getResponse().size());
+        //Assert
+        assertTrue(result.getResponse().isEmpty());
     }
 }

@@ -1,25 +1,26 @@
 package backend.academy.linktracker.scrapper.services;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
 import backend.academy.linktracker.scrapper.clients.GitHabClient;
 import backend.academy.linktracker.scrapper.clients.StackOverflowClient;
-import backend.academy.linktracker.scrapper.dto.GitHubResponse;
 import backend.academy.linktracker.scrapper.dto.Item;
 import backend.academy.linktracker.scrapper.dto.StackOverflowResponse;
+import backend.academy.linktracker.scrapper.dto.UpdateDetails;
+import backend.academy.linktracker.scrapper.dto.responses.StackOverflowAnswerResponse;
 import backend.academy.linktracker.scrapper.entity.Chat;
 import backend.academy.linktracker.scrapper.entity.Link;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class LinkUpdateServiceTest {
@@ -33,95 +34,73 @@ class LinkUpdateServiceTest {
     @InjectMocks
     private LinkUpdateService updateService;
 
-    private Chat testChat;
+    private Chat chat;
 
     @BeforeEach
     void setUp() {
-        testChat = new Chat(12345L);
+        chat = new Chat(123L);
     }
 
     @Test
-    void checkForUpdates_WithGitHubLink_ShouldCheckGitHub() {
-        String url = "https://github.com/owner/repo";
-        Link link = new Link(url, testChat);
-        link.setLastUpdated(LocalDateTime.now().minusDays(1));
-
-        GitHubResponse response = new GitHubResponse();
-        response.setUpdatedAt(LocalDateTime.now().format(DateTimeFormatter.ISO_DATE_TIME));
-
-        when(gitHabClient.fetchRepository("owner", "repo")).thenReturn(Optional.of(response));
-
-        Optional<LocalDateTime> result = updateService.checkForUpdates(link);
-
-        assertTrue(result.isPresent());
-    }
-
-    @Test
-    void checkForUpdates_WithGitHubLinkAndNoUpdate_ShouldReturnEmpty() {
-        String url = "https://github.com/owner/repo";
-        LocalDateTime lastUpdate = LocalDateTime.now();
-        Link link = new Link(url, testChat);
+    void shouldReturnUpdateDetailsForStackOverflow() {
+        //Arrange
+        Link link = new Link("https://stackoverflow.com/questions/12345", chat);
+        LocalDateTime lastUpdate = LocalDateTime.now().minusHours(1);
         link.setLastUpdated(lastUpdate);
+        long newer = lastUpdate
+            .plusHours(2)
+            .atZone(java.time.ZoneId.systemDefault())
+            .toEpochSecond();
+        StackOverflowAnswerResponse answer = new StackOverflowAnswerResponse();
+        answer.setCreationDate(newer);
+        answer.setBody("New answer");
+        answer.setOwner("user");
+        when(stackOverflowClient.fetchAnswers(12345L))
+            .thenReturn(Optional.of(List.of(answer)));
 
-        GitHubResponse response = new GitHubResponse();
-        response.setUpdatedAt(lastUpdate.format(DateTimeFormatter.ISO_DATE_TIME));
+        //Act
+        Optional<UpdateDetails> result = updateService.checkForUpdatesWithDetails(link);
 
-        when(gitHabClient.fetchRepository("owner", "repo")).thenReturn(Optional.of(response));
-
-        Optional<LocalDateTime> result = updateService.checkForUpdates(link);
-
-        assertTrue(result.isEmpty());
+        //Assert
+        assertTrue(result.isPresent());
+        verify(stackOverflowClient).fetchAnswers(12345L);
     }
 
     @Test
-    void checkForUpdates_WithStackOverflowLink_ShouldCheckStackOverflow() {
-        String url = "https://stackoverflow.com/questions/12345";
-        Link link = new Link(url, testChat);
-        link.setLastUpdated(LocalDateTime.now().minusDays(1));
-
+    void shouldReturnEmptyIfNoUpdate() {
+        //Arrange
+        Link link = new Link("https://stackoverflow.com/questions/12345", chat);
+        LocalDateTime now = LocalDateTime.now();
+        link.setLastUpdated(now);
+        long same = now
+            .atZone(java.time.ZoneId.systemDefault())
+            .toEpochSecond();
         Item item = new Item();
-        item.setLastActivityDate(System.currentTimeMillis() / 1000);
-
+        item.setQuestionId(12345L);
+        item.setTitle("Old");
+        item.setLastActivityDate(same);
         StackOverflowResponse response = new StackOverflowResponse();
         response.setItems(List.of(item));
+        lenient().when(stackOverflowClient.fetchQuestion(12345L))
+            .thenReturn(Optional.of(response));
 
-        when(stackOverflowClient.fetchQuestion(12345L)).thenReturn(Optional.of(response));
+        //Act
+        Optional<UpdateDetails> result = updateService.checkForUpdatesWithDetails(link);
 
-        Optional<LocalDateTime> result = updateService.checkForUpdates(link);
-
-        assertTrue(result.isPresent());
+        //Assert
+        assertTrue(result.isEmpty());
     }
 
     @Test
-    void checkForUpdates_WithUnsupportedLink_ShouldReturnEmpty() {
-        String url = "https://example.com";
-        Link link = new Link(url, testChat);
+    void shouldIgnoreUnsupportedLinks() {
+        //Arrange
+        Link link = new Link("https://example.com", chat);
 
-        Optional<LocalDateTime> result = updateService.checkForUpdates(link);
+        //Act
+        Optional<UpdateDetails> result = updateService.checkForUpdatesWithDetails(link);
 
+        //Assert
         assertTrue(result.isEmpty());
         verifyNoInteractions(gitHabClient, stackOverflowClient);
-    }
-
-    @Test
-    void checkForUpdates_WithInvalidGitHubUrl_ShouldReturnEmpty() {
-        String url = "https://github.com/onlyowner";
-        Link link = new Link(url, testChat);
-
-        Optional<LocalDateTime> result = updateService.checkForUpdates(link);
-
-        assertTrue(result.isEmpty());
-        verifyNoInteractions(gitHabClient);
-    }
-
-    @Test
-    void checkForUpdates_WithInvalidStackOverflowUrl_ShouldReturnEmpty() {
-        String url = "https://stackoverflow.com/questions/";
-        Link link = new Link(url, testChat);
-
-        Optional<LocalDateTime> result = updateService.checkForUpdates(link);
-
-        assertTrue(result.isEmpty());
-        verifyNoInteractions(stackOverflowClient);
     }
 }

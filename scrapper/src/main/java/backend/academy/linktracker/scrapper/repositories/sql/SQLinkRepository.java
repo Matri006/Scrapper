@@ -19,7 +19,7 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
-@Repository
+@Repository("SQLinkRepository")
 @RequiredArgsConstructor
 public class SQLinkRepository implements LinkRepository {
     private final JdbcTemplate jdbcTemplate;
@@ -85,9 +85,12 @@ public class SQLinkRepository implements LinkRepository {
     }
 
     @Override
-    public List<Link> findByChatId(Long chatId) {
-        String sql = "select id, url, chat_id, last_updated, last_checked, type from links WHERE chat_id = ?";
-        return jdbcTemplate.query(sql, linkRowMapper, chatId);
+    public Page<Link> findByChatId(Long chatId) {
+        String countSql = "SELECT COUNT(*) FROM links WHERE chat_id = ?";
+        Integer total = jdbcTemplate.queryForObject(countSql, Integer.class, chatId);
+        String sql = "SELECT id, url, chat_id, last_updated, last_checked, type FROM links WHERE chat_id = ?";
+        List<Link> links = jdbcTemplate.query(sql, linkRowMapper, chatId);
+        return new PageImpl<>(links, Pageable.unpaged(), total != null ? total : 0);
     }
 
     @Override
@@ -119,21 +122,24 @@ public class SQLinkRepository implements LinkRepository {
     public Page<Link> findByChatId(Long chatId, Pageable pageable) {
         String countSql = "SELECT COUNT(*) FROM links WHERE chat_id = ?";
         Long total = jdbcTemplate.queryForObject(countSql, Long.class, chatId);
+        if (pageable.isUnpaged()) {
+            String sql = "SELECT id, url, chat_id, last_updated, last_checked, type FROM links WHERE chat_id = ?";
+            List<Link> content = jdbcTemplate.query(sql, linkRowMapper, chatId);
+            return new PageImpl<>(content, pageable, total != null ? total : 0);
+        }
         String orderBy = "id ASC";
         if (pageable.getSort().isSorted()) {
             orderBy = pageable.getSort().stream()
-                    .map(order ->
-                            order.getProperty() + " " + order.getDirection().name())
-                    .reduce((a, b) -> a + ", " + b)
-                    .orElse("id ASC");
+                .map(order -> order.getProperty() + " " + order.getDirection().name())
+                .reduce((a, b) -> a + ", " + b)
+                .orElse("id ASC");
         }
+        String sql = "SELECT id, url, chat_id, last_updated, last_checked, type FROM links "
+            + "WHERE chat_id = ? "
+            + "ORDER BY " + orderBy + " "
+            + "LIMIT ? OFFSET ?";
 
-        String sql = "SELECT id, url, chat_id, last_updated, last_checked, type FROM links " + "WHERE chat_id = ? "
-                + "ORDER BY "
-                + orderBy + " " + "LIMIT ? OFFSET ?";
-
-        List<Link> content =
-                jdbcTemplate.query(sql, linkRowMapper, chatId, pageable.getPageSize(), pageable.getOffset());
+        List<Link> content = jdbcTemplate.query(sql, linkRowMapper, chatId, pageable.getPageSize(), pageable.getOffset());
         return new PageImpl<>(content, pageable, total != null ? total : 0);
     }
 

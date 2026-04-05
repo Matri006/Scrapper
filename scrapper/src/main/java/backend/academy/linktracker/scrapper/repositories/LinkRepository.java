@@ -10,7 +10,7 @@ public interface LinkRepository {
 
     Link save(Link link);
 
-    List<Link> findByChatId(Long chatId);
+    Page<Link> findByChatId(Long chatId);
 
     boolean existByUrlAndChatId(String url, Long chatId);
 

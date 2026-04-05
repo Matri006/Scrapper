@@ -26,3 +26,10 @@ app:
   bot:
     base-url: ${BOT_BASE_URL:http://localhost:8080}
   access-type: ORM
+  scrapper:
+    batch:
+      size: 200
+    sheduler:
+      interval: 60000
+    threads:
+      count: 4

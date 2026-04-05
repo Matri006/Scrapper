@@ -40,7 +40,8 @@ public class SQLLinkService implements LinkService {
 
     @Override
     public ListLink getLinks(Long chatId, String tag) {
-        List<Link> userLinks = linkRepository.findByChatId(chatId);
+        Page<Link> pageResult = linkRepository.findByChatId(chatId, Pageable.unpaged());
+        List<Link> userLinks = pageResult.getContent();
         List<LinkResponse> responses = userLinks.stream().map(this::toResponse).toList();
         return new ListLink(chatId, responses);
     }
@@ -67,7 +68,8 @@ public class SQLLinkService implements LinkService {
     @Transactional
     public void removeLink(Long chatId, RemoveLink request) {
         Link linkToRemove = null;
-        List<Link> userLinks = linkRepository.findByChatId(chatId);
+        Page<Link> pageResult = linkRepository.findByChatId(chatId, Pageable.unpaged());
+        List<Link> userLinks = pageResult.getContent();
         for (Link link : userLinks) {
             if (link.getUrl().equals(request.getLink())) {
                 linkToRemove = link;
@@ -104,6 +106,11 @@ public class SQLLinkService implements LinkService {
     @Override
     public Page<Link> getAllLinksWithPagination(Pageable pageable) {
         return linkRepository.findAll(pageable);
+    }
+
+    @Override
+    public ListLink getLinks(Long chatId, String tag, int page, int size) {
+        return null;
     }
 
     private LinkResponse toResponse(Link link) {

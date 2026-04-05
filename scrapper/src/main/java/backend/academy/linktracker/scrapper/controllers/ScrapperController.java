@@ -10,6 +10,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -30,16 +32,6 @@ public class ScrapperController implements ScrapperApi {
     public void removeChat(Long chatId) {
         chatService.remove(chatId);
         log.atInfo().setMessage("Чат удалён").log();
-    }
-
-    @Override
-    public ListLink getLinks(Long chatId, String tag) {
-        log.atInfo()
-                .setMessage("Получены ссылки для чата")
-                .addKeyValue("chat", chatId)
-                .addKeyValue("tag", tag)
-                .log();
-        return linkService.getLinks(chatId, tag);
     }
 
     @Override
@@ -67,5 +59,23 @@ public class ScrapperController implements ScrapperApi {
     public String handleRuntimeException(RuntimeException e) {
         log.error("Ошибка: {}", e.getMessage());
         return e.getMessage();
+    }
+
+    @Override
+    public ListLink getLinks(
+        @RequestHeader("Tg-Chat-Id") Long chatId,
+        @RequestParam(value = "tag", required = false) String tag,
+        @RequestParam(value = "page", defaultValue = "0") int page,
+        @RequestParam(value = "size", defaultValue = "10") int size) {
+
+        log.atInfo()
+            .setMessage("Получены ссылки для чата")
+            .addKeyValue("chat", chatId)
+            .addKeyValue("tag", tag)
+            .addKeyValue("page", page)
+            .addKeyValue("size", size)
+            .log();
+
+        return linkService.getLinks(chatId, tag, page, size);
     }
 }

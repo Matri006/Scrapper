@@ -14,11 +14,13 @@ import jakarta.transaction.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.PageRequest;
 
 @Service
 @Slf4j
@@ -36,8 +38,8 @@ public class OrmLinkService implements LinkService {
 
     @Override
     public ListLink getLinks(Long chatId, String tag) {
-
-        List<Link> userLinks = linkRepository.findByChatId(chatId);
+        Page<Link> pageResult = linkRepository.findByChatId(chatId, Pageable.unpaged());
+        List<Link> userLinks = pageResult.getContent();
 
         if (tag != null && !tag.isEmpty()) {
             userLinks = userLinks.stream()
@@ -92,7 +94,7 @@ public class OrmLinkService implements LinkService {
     }
 
     private LinkResponse toResponse(Link link) {
-
+        Hibernate.initialize(link.getTags());
         List<String> tags = link.getTags() == null
                 ? List.of()
                 : link.getTags().stream().map(Tag::getTag).toList();
@@ -118,5 +120,29 @@ public class OrmLinkService implements LinkService {
     @Override
     public Page<Link> getAllLinksWithPagination(Pageable pageable) {
         return linkRepository.findAll(pageable);
+    }
+
+    @Override
+    public ListLink getLinks(Long chatId, String tag, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Link> pageResult = linkRepository.findByChatId(chatId, pageable);
+        List<Link> filteredLinks = pageResult.getContent();
+        if (tag != null && !tag.isEmpty()) {
+            filteredLinks = filteredLinks.stream()
+                .filter(link -> link.getTags() != null
+                    && link.getTags().stream().anyMatch(t -> t.getTag().equals(tag)))
+                .toList();
+        }
+        List<LinkResponse> responses = filteredLinks.stream()
+            .map(this::toResponse)
+            .toList();
+        ListLink result = new ListLink(chatId, responses);
+        result.setTotalElements(pageResult.getTotalElements());
+        result.setTotalPages(pageResult.getTotalPages());
+        result.setCurrentPage(pageResult.getNumber());
+        result.setPageSize(pageResult.getSize());
+        result.setHasNext(pageResult.hasNext());
+        result.setHasPrevious(pageResult.hasPrevious());
+        return result;
     }
 }

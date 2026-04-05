@@ -7,7 +7,7 @@ import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
 
-@Repository
+@Repository("OrmTagRepository")
 @AllArgsConstructor
 public class OrmTagRepository implements TagRepository {
     private final JpaTagRepository jpaTagRepository;

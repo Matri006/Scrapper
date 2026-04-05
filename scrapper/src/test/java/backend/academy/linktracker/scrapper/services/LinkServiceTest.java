@@ -20,6 +20,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 
 @ExtendWith(MockitoExtension.class)
 class LinkServiceTest {
@@ -58,12 +60,12 @@ class LinkServiceTest {
         link2.setLastUpdated(LocalDateTime.now());
         link2.setTags(List.of(new Tag("other", link2)));
 
-        when(linkRepository.findByChatId(CHAT_ID)).thenReturn(List.of(link1, link2));
+        when(linkRepository.findByChatId(any(), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(link1, link2)));
 
         ListLink result = linkService.getLinks(CHAT_ID, null);
 
         assertEquals(2, result.getResponse().size());
-        verify(linkRepository).findByChatId(CHAT_ID);
+        verify(linkRepository).findByChatId(eq(CHAT_ID), any(Pageable.class));
     }
 
     @Test
@@ -74,7 +76,7 @@ class LinkServiceTest {
         link2.setLastUpdated(LocalDateTime.now());
         link2.setTags(List.of(new Tag("other", link2)));
 
-        when(linkRepository.findByChatId(CHAT_ID)).thenReturn(List.of(link1, link2));
+        when(linkRepository.findByChatId(any(), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(link1, link2)));
 
         ListLink result = linkService.getLinks(CHAT_ID, "tag1");
 

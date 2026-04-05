@@ -7,7 +7,7 @@ import java.util.Optional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
 
-@Repository
+@Repository("OrmChatRepository")
 @AllArgsConstructor
 public class OrmChatRepository implements ChatRepository {
     private final JpaChatRepository repository;

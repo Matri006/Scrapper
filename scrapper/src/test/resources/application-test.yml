@@ -17,3 +17,10 @@ logging:
     liquibase: INFO
 app:
   access-type: SQL
+  scrapper:
+    batch:
+      size: 10
+    threads:
+      count: 1
+    scheduler:
+      interval: 60000
