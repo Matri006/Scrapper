@@ -4,6 +4,7 @@ import backend.academy.linktracker.scrapper.clients.StackOverflowClient;
 import backend.academy.linktracker.scrapper.dto.StackOverflowResponse;
 import backend.academy.linktracker.scrapper.dto.responses.StackOverflowAnswerResponse;
 import backend.academy.linktracker.scrapper.dto.responses.StackOverflowCommentResponse;
+import backend.academy.linktracker.scrapper.dto.responses.wrappers.StackOverflowAnswerWrapper;
 import backend.academy.linktracker.scrapper.dto.responses.wrappers.StackOverflowCommentWrapper;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
 import java.util.List;
@@ -14,7 +15,6 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
-import backend.academy.linktracker.scrapper.dto.responses.wrappers.*;
 
 @Component
 @Slf4j
@@ -64,25 +64,22 @@ public class MyStackOverFlowClient implements StackOverflowClient {
     @Override
     public Optional<List<StackOverflowAnswerResponse>> fetchAnswers(Long id) {
         String url = UriComponentsBuilder.fromUriString("https://api.stackexchange.com/2.3")
-            .path("/questions/{id}/answers")
-            .queryParam("site", "stackoverflow")
-            .buildAndExpand(id)
-            .toUriString();
+                .path("/questions/{id}/answers")
+                .queryParam("site", "stackoverflow")
+                .buildAndExpand(id)
+                .toUriString();
 
         try {
-            StackOverflowAnswerWrapper response = restClient
-                .get()
-                .uri(url)
-                .retrieve()
-                .body(StackOverflowAnswerWrapper.class);
+            StackOverflowAnswerWrapper response =
+                    restClient.get().uri(url).retrieve().body(StackOverflowAnswerWrapper.class);
 
             return Optional.ofNullable(response).map(StackOverflowAnswerWrapper::getItems);
 
         } catch (Exception e) {
             log.atError()
-                .addKeyValue("questionId", id)
-                .addKeyValue("error", e.getMessage())
-                .log("Ошибка при получении ответов");
+                    .addKeyValue("questionId", id)
+                    .addKeyValue("error", e.getMessage())
+                    .log("Ошибка при получении ответов");
             return Optional.empty();
         }
     }
@@ -90,25 +87,22 @@ public class MyStackOverFlowClient implements StackOverflowClient {
     @Override
     public Optional<List<StackOverflowCommentResponse>> fetchComments(Long id) {
         String url = UriComponentsBuilder.fromUriString("https://api.stackexchange.com/2.3")
-            .path("/questions/{id}/comments")
-            .queryParam("site", "stackoverflow")
-            .buildAndExpand(id)
-            .toUriString();
+                .path("/questions/{id}/comments")
+                .queryParam("site", "stackoverflow")
+                .buildAndExpand(id)
+                .toUriString();
 
         try {
-            StackOverflowCommentWrapper response = restClient
-                .get()
-                .uri(url)
-                .retrieve()
-                .body(StackOverflowCommentWrapper.class);
+            StackOverflowCommentWrapper response =
+                    restClient.get().uri(url).retrieve().body(StackOverflowCommentWrapper.class);
 
             return Optional.ofNullable(response).map(StackOverflowCommentWrapper::getItems);
 
         } catch (Exception e) {
             log.atError()
-                .addKeyValue("questionId", id)
-                .addKeyValue("error", e.getMessage())
-                .log("Ошибка при получении комментариев");
+                    .addKeyValue("questionId", id)
+                    .addKeyValue("error", e.getMessage())
+                    .log("Ошибка при получении комментариев");
             return Optional.empty();
         }
     }

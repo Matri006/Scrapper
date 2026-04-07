@@ -57,41 +57,39 @@ public class LinkUpdateService {
 
     private Optional<UpdateDetails> checkGitHubWithDetails(Link link) {
         return extractGitHubOwnerAndRepo(link.getUrl())
-            .map(ownerAndRepo -> {
-                String owner = ownerAndRepo[0];
-                String repo = ownerAndRepo[1];
+                .map(ownerAndRepo -> {
+                    String owner = ownerAndRepo[0];
+                    String repo = ownerAndRepo[1];
 
-                Optional<UpdateDetails> issueUpdate = checkNewIssues(link, owner, repo);
-                if (issueUpdate.isPresent()) {
-                    return issueUpdate;
-                }
+                    Optional<UpdateDetails> issueUpdate = checkNewIssues(link, owner, repo);
+                    if (issueUpdate.isPresent()) {
+                        return issueUpdate;
+                    }
 
-                return checkNewPullRequests(link, owner, repo);
-            })
-            .orElseGet(() -> {
-                log.warn("Не удалось распарсить GitHub ссылку: {}", link.getUrl());
-                return Optional.empty();
-            });
+                    return checkNewPullRequests(link, owner, repo);
+                })
+                .orElseGet(() -> {
+                    log.warn("Не удалось распарсить GitHub ссылку: {}", link.getUrl());
+                    return Optional.empty();
+                });
     }
 
     private Optional<UpdateDetails> checkNewIssues(Link link, String owner, String repo) {
         log.debug("Проверка новых Issue для {}/{}", owner, repo);
 
-        return gitHabClient.fetchIssues(owner, repo)
-            .flatMap(issues -> issues.stream()
+        return gitHabClient.fetchIssues(owner, repo).flatMap(issues -> issues.stream()
                 .filter(issue -> {
                     LocalDateTime createdAt = parseGitHubDate(issue.getCreatedAt());
                     return isNewerThanLastUpdate(createdAt, link.getLastUpdated());
                 })
                 .findFirst()
                 .map(issue -> new UpdateDetails(
-                    Type.ISSUE,
-                    issue.getTitle(),
-                    issue.getUser().getLogin(),
-                    parseGitHubDate(issue.getCreatedAt()),
-                    issue.getBody(),
-                    link.getChat().getId()
-                )));
+                        Type.ISSUE,
+                        issue.getTitle(),
+                        issue.getUser().getLogin(),
+                        parseGitHubDate(issue.getCreatedAt()),
+                        issue.getBody(),
+                        link.getChat().getId())));
     }
 
     private Optional<LocalDateTime> checkGitHub(Link link) {
@@ -102,74 +100,65 @@ public class LinkUpdateService {
 
     private Optional<UpdateDetails> checkNewPullRequests(Link link, String owner, String repo) {
         log.debug("Проверка новых Pull Request для {}/{}", owner, repo);
-        return gitHabClient.fetchPullRequests(owner, repo)
-            .flatMap(pullRequests -> pullRequests.stream()
+        return gitHabClient.fetchPullRequests(owner, repo).flatMap(pullRequests -> pullRequests.stream()
                 .filter(pr -> {
                     LocalDateTime createdAt = parseGitHubDate(pr.getCreatedAt());
                     return isNewerThanLastUpdate(createdAt, link.getLastUpdated());
                 })
                 .max(Comparator.comparing(pr -> parseGitHubDate(pr.getCreatedAt())))
                 .map(pr -> new UpdateDetails(
-                    Type.PR,
-                    pr.getTitle(),
-                    pr.getUser().getLogin(),
-                    parseGitHubDate(pr.getCreatedAt()),
-                    pr.getBody(),
-                    link.getChat().getId()
-                )));
+                        Type.PR,
+                        pr.getTitle(),
+                        pr.getUser().getLogin(),
+                        parseGitHubDate(pr.getCreatedAt()),
+                        pr.getBody(),
+                        link.getChat().getId())));
     }
 
     private Optional<UpdateDetails> checkStackOverflowWithDetails(Link link) {
-        return extractQuestionId(link.getUrl())
-            .flatMap(questionId -> {
-                Optional<UpdateDetails> answerUpdate = checkNewAnswers(link, questionId);
-                if (answerUpdate.isPresent()) {
-                    return answerUpdate;
-                }
-                return checkNewComments(link, questionId);
-            });
+        return extractQuestionId(link.getUrl()).flatMap(questionId -> {
+            Optional<UpdateDetails> answerUpdate = checkNewAnswers(link, questionId);
+            if (answerUpdate.isPresent()) {
+                return answerUpdate;
+            }
+            return checkNewComments(link, questionId);
+        });
     }
 
     private Optional<UpdateDetails> checkNewAnswers(Link link, Long questionId) {
         log.debug("Проверка новых ответов для вопроса {}", questionId);
 
-        return stackOverflowClient.fetchAnswers(questionId)
-            .flatMap(answers -> answers.stream()
+        return stackOverflowClient.fetchAnswers(questionId).flatMap(answers -> answers.stream()
                 .filter(answer -> {
                     LocalDateTime creationDate = convertEpochToLocalDateTime(answer.getCreationDate());
                     return isNewerThanLastUpdate(creationDate, link.getLastUpdated());
                 })
                 .max(Comparator.comparing(answer -> convertEpochToLocalDateTime(answer.getCreationDate())))
                 .map(answer -> new UpdateDetails(
-                    Type.ANSWER,
-                    "Ответ от пользователя " + answer.getOwner(),
-                    answer.getOwner(),
-                    convertEpochToLocalDateTime(answer.getCreationDate()),
-                    answer.getBody(),
-                    link.getChat().getId()
-                )));
+                        Type.ANSWER,
+                        "Ответ от пользователя " + answer.getOwner(),
+                        answer.getOwner(),
+                        convertEpochToLocalDateTime(answer.getCreationDate()),
+                        answer.getBody(),
+                        link.getChat().getId())));
     }
 
     private Optional<UpdateDetails> checkNewComments(Link link, Long questionId) {
         log.debug("Проверка новых комментариев для вопроса {}", questionId);
-        return stackOverflowClient.fetchComments(questionId)
-            .flatMap(comments -> comments.stream()
+        return stackOverflowClient.fetchComments(questionId).flatMap(comments -> comments.stream()
                 .filter(comment -> {
                     LocalDateTime creationDate = convertEpochToLocalDateTime(comment.getCreationDate());
                     return isNewerThanLastUpdate(creationDate, link.getLastUpdated());
                 })
                 .max(Comparator.comparing(comment -> convertEpochToLocalDateTime(comment.getCreationDate())))
                 .map(comment -> new UpdateDetails(
-                    Type.COMMENT,
-                    "Комментарий от " + comment.getOwner(),
-                    comment.getOwner(),
-                    convertEpochToLocalDateTime(comment.getCreationDate()),
-                    comment.getBody(),
-                    link.getChat().getId()
-                )));
+                        Type.COMMENT,
+                        "Комментарий от " + comment.getOwner(),
+                        comment.getOwner(),
+                        convertEpochToLocalDateTime(comment.getCreationDate()),
+                        comment.getBody(),
+                        link.getChat().getId())));
     }
-
-
 
     private Optional<LocalDateTime> checkStackOverflow(Link link) {
         return extractQuestionId(link.getUrl())

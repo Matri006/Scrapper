@@ -3,12 +3,12 @@ package backend.academy.linktracker.scrapper.repositories.sql;
 import backend.academy.linktracker.scrapper.entity.Link;
 import backend.academy.linktracker.scrapper.entity.Tag;
 import backend.academy.linktracker.scrapper.repositories.TagRepository;
-import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
@@ -16,8 +16,11 @@ import org.springframework.stereotype.Repository;
 @Repository("SQLTagRepository")
 @RequiredArgsConstructor
 public class SQLTagRepository implements TagRepository {
-    private final JdbcTemplate jdbcTemplate;
-    private final SQLinkRepository linkRepository;
+    private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
+
+    private static final String INSERT_SQL = "INSERT INTO tags (link_id, tag) VALUES (:linkId, :tag)";
+    private static final String SELECT_BY_LINK = "SELECT id, link_id, tag FROM tags WHERE link_id = :linkId";
+    private static final String DELETE_BY_LINK = "DELETE FROM tags WHERE link_id = :linkId";
 
     private final RowMapper<Tag> tagRowMapper = (rs, rowNum) -> {
         Tag tag = new Tag();
@@ -31,32 +34,27 @@ public class SQLTagRepository implements TagRepository {
 
     @Override
     public Tag save(Tag tag) {
-        String sql = "insert into tags (link_id, tag) values (?, ?) returning id";
-
         KeyHolder keyHolder = new GeneratedKeyHolder();
-        jdbcTemplate.update(
-                connection -> {
-                    PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-                    ps.setLong(1, tag.getLink().getId());
-                    ps.setString(2, tag.getTag());
-                    return ps;
-                },
-                keyHolder);
-        if (keyHolder.getKey() != null) {
-            tag.setId(keyHolder.getKey().longValue());
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("linkId", tag.getLink().getId())
+                .addValue("tag", tag.getTag());
+
+        namedParameterJdbcTemplate.update(INSERT_SQL, params, keyHolder, new String[] {"id"});
+
+        Number key = keyHolder.getKey();
+        if (key != null) {
+            tag.setId(key.longValue());
         }
         return tag;
     }
 
     @Override
     public List<Tag> findByLinkId(Long linkId) {
-        String sql = "select id, link_id, tag from tags where link_id = ?";
-        return jdbcTemplate.query(sql, tagRowMapper, linkId);
+        return namedParameterJdbcTemplate.query(SELECT_BY_LINK, Map.of("linkId", linkId), tagRowMapper);
     }
 
     @Override
     public void deleteByLinkId(Long linkId) {
-        String sql = "delete from tags where link_id = ?";
-        jdbcTemplate.update(sql, linkId);
+        namedParameterJdbcTemplate.update(DELETE_BY_LINK, Map.of("linkId", linkId));
     }
 }

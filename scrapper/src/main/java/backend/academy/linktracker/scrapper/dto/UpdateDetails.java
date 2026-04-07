@@ -1,11 +1,9 @@
 package backend.academy.linktracker.scrapper.dto;
 
+import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
-import java.time.LocalDateTime;
-import java.util.List;
 
 @AllArgsConstructor
 @Getter

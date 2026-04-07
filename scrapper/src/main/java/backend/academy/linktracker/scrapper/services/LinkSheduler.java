@@ -75,15 +75,12 @@ public class LinkSheduler {
         Map<Long, List<String>> failedLinksByChat = new HashMap<>();
 
         for (List<Link> batch : batches) {
-            Map<Long, List<String>> batchResult = threadsCount > 1
-                ? processBatchParallel(batch)
-                : processBatchSequential(batch);
+            Map<Long, List<String>> batchResult =
+                    threadsCount > 1 ? processBatchParallel(batch) : processBatchSequential(batch);
 
-            batchResult.forEach((chatId, links) ->
-                failedLinksByChat
+            batchResult.forEach((chatId, links) -> failedLinksByChat
                     .computeIfAbsent(chatId, k -> new ArrayList<>())
-                    .addAll(links)
-            );
+                    .addAll(links));
         }
         sendFailedLinks(failedLinksByChat);
 
@@ -125,7 +122,7 @@ public class LinkSheduler {
             } catch (Exception e) {
                 log.error("Ошибка ссылки: {}", link.getUrl(), e);
                 failed.computeIfAbsent(link.getChat().getId(), k -> new ArrayList<>())
-                    .add(link.getUrl());
+                        .add(link.getUrl());
             }
         }
 
@@ -136,20 +133,16 @@ public class LinkSheduler {
         List<List<Link>> partitions = partitionLinks(batch, Math.max(1, batch.size() / threadsCount));
 
         List<CompletableFuture<Map<Long, List<String>>>> futures = partitions.stream()
-            .map(part -> CompletableFuture.supplyAsync(() -> processBatchSequential(part), executorService))
-            .toList();
+                .map(part -> CompletableFuture.supplyAsync(() -> processBatchSequential(part), executorService))
+                .toList();
 
         return futures.stream()
-            .map(CompletableFuture::join)
-            .flatMap(map -> map.entrySet().stream())
-            .collect(Collectors.toMap(
-                Map.Entry::getKey,
-                Map.Entry::getValue,
-                (a, b) -> {
+                .map(CompletableFuture::join)
+                .flatMap(map -> map.entrySet().stream())
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> {
                     a.addAll(b);
                     return a;
-                }
-            ));
+                }));
     }
 
     private void processSingleLink(Link link) {
@@ -168,29 +161,17 @@ public class LinkSheduler {
 
         String message = messageFormatter.format(details);
 
-        messageSender.send(new LinkUpdate(
-            link.getId(),
-            link.getUrl(),
-            message,
-            details.getChatId()
-        ));
+        messageSender.send(new LinkUpdate(link.getId(), link.getUrl(), message, details.getChatId()));
     }
 
     private void sendFailedLinks(Map<Long, List<String>> failedLinksByChat) {
         if (failedLinksByChat.isEmpty()) return;
 
         failedLinksByChat.forEach((chatId, links) -> {
-            String message = "Не удалось обработать ссылки:\n\n" +
-                links.stream()
-                    .map(l -> "• " + l)
-                    .collect(Collectors.joining("\n"));
+            String message = "Не удалось обработать ссылки:\n\n"
+                    + links.stream().map(l -> "• " + l).collect(Collectors.joining("\n"));
 
-            messageSender.send(new LinkUpdate(
-                null,
-                null,
-                message,
-                chatId
-            ));
+            messageSender.send(new LinkUpdate(null, null, message, chatId));
         });
     }
 }

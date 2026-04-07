@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-public class HttpMessageSender  implements MessageSender {
+public class HttpMessageSender implements MessageSender {
     private final BotClient botClient;
 
     @Override

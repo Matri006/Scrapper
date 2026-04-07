@@ -9,8 +9,10 @@ import lombok.Setter;
 public class StackOverflowAnswerResponse {
     @JsonProperty("owner")
     private String owner;
+
     @JsonProperty("body")
     private String body;
+
     @JsonProperty("creation_date")
     private long creationDate;
 }

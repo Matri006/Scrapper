@@ -26,8 +26,8 @@ public interface ScrapperApi {
 
     @GetMapping("/links")
     ListLink getLinks(
-        @RequestHeader("Tg-Chat-Id") Long chatId,
-        @RequestParam(value = "tag", required = false) String tag,
-        @RequestParam(value = "page", defaultValue = "0") int page,
-        @RequestParam(value = "size", defaultValue = "10") int size);
+            @RequestHeader("Tg-Chat-Id") Long chatId,
+            @RequestParam(value = "tag", required = false) String tag,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size);
 }

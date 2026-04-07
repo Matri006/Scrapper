@@ -22,8 +22,7 @@ public class MyGitHubClient implements GitHabClient {
     private final RestClient restClient;
     private final GithubProperties githubProperties;
 
-    public MyGitHubClient(@Qualifier("gitHubRestClient") RestClient restClient,
-                          GithubProperties properties) {
+    public MyGitHubClient(@Qualifier("gitHubRestClient") RestClient restClient, GithubProperties properties) {
         this.restClient = restClient;
         this.githubProperties = properties;
     }
@@ -37,20 +36,25 @@ public class MyGitHubClient implements GitHabClient {
         String url = String.format("/repos/%s/%s", owner, repo);
 
         try {
-            GitHubResponse response = restClient.get()
-                .uri(url)
-                .header("Authorization", authToken())
-                .retrieve()
-                .onStatus(HttpStatusCode::isError, (req, res) -> {
-                    log.error("GitHub error: status={} url={}", res.getStatusCode(), url);
-                })
-                .body(GitHubResponse.class);
+            GitHubResponse response = restClient
+                    .get()
+                    .uri(url)
+                    .header("Authorization", authToken())
+                    .retrieve()
+                    .onStatus(HttpStatusCode::isError, (req, res) -> {
+                        log.error("GitHub error: status={} url={}", res.getStatusCode(), url);
+                    })
+                    .body(GitHubResponse.class);
 
             return Optional.ofNullable(response);
 
         } catch (RestClientResponseException e) {
-            log.error("GitHub HTTP error. status={} body={} url={}",
-                e.getStatusCode(), e.getResponseBodyAsString(), url, e);
+            log.error(
+                    "GitHub HTTP error. status={} body={} url={}",
+                    e.getStatusCode(),
+                    e.getResponseBodyAsString(),
+                    url,
+                    e);
 
         } catch (Exception e) {
             log.error("Unexpected error while fetching repo. url={}", url, e);
@@ -64,20 +68,25 @@ public class MyGitHubClient implements GitHabClient {
         String url = String.format("https://api.github.com/repos/%s/%s/issues", owner, repo);
 
         try {
-            GitHubIssueResponse[] response = restClient.get()
-                .uri(url)
-                .header("Authorization", authToken())
-                .retrieve()
-                .onStatus(HttpStatusCode::isError, (req, res) -> {
-                    log.error("GitHub error (issues): status={} url={}", res.getStatusCode(), url);
-                })
-                .body(GitHubIssueResponse[].class);
+            GitHubIssueResponse[] response = restClient
+                    .get()
+                    .uri(url)
+                    .header("Authorization", authToken())
+                    .retrieve()
+                    .onStatus(HttpStatusCode::isError, (req, res) -> {
+                        log.error("GitHub error (issues): status={} url={}", res.getStatusCode(), url);
+                    })
+                    .body(GitHubIssueResponse[].class);
 
             return Optional.ofNullable(response).map(Arrays::asList);
 
         } catch (RestClientResponseException e) {
-            log.error("GitHub HTTP error (issues). status={} body={} url={}",
-                e.getStatusCode(), e.getResponseBodyAsString(), url, e);
+            log.error(
+                    "GitHub HTTP error (issues). status={} body={} url={}",
+                    e.getStatusCode(),
+                    e.getResponseBodyAsString(),
+                    url,
+                    e);
 
         } catch (Exception e) {
             log.error("Unexpected error while fetching issues. url={}", url, e);
@@ -91,20 +100,25 @@ public class MyGitHubClient implements GitHabClient {
         String url = String.format("https://api.github.com/repos/%s/%s/pulls", owner, repo);
 
         try {
-            GitHubPullRequestResponse[] response = restClient.get()
-                .uri(url)
-                .header("Authorization", authToken())
-                .retrieve()
-                .onStatus(HttpStatusCode::isError, (req, res) -> {
-                    log.error("GitHub error (pulls): status={} url={}", res.getStatusCode(), url);
-                })
-                .body(GitHubPullRequestResponse[].class);
+            GitHubPullRequestResponse[] response = restClient
+                    .get()
+                    .uri(url)
+                    .header("Authorization", authToken())
+                    .retrieve()
+                    .onStatus(HttpStatusCode::isError, (req, res) -> {
+                        log.error("GitHub error (pulls): status={} url={}", res.getStatusCode(), url);
+                    })
+                    .body(GitHubPullRequestResponse[].class);
 
             return Optional.ofNullable(response).map(Arrays::asList);
 
         } catch (RestClientResponseException e) {
-            log.error("GitHub HTTP error (pulls). status={} body={} url={}",
-                e.getStatusCode(), e.getResponseBodyAsString(), url, e);
+            log.error(
+                    "GitHub HTTP error (pulls). status={} body={} url={}",
+                    e.getStatusCode(),
+                    e.getResponseBodyAsString(),
+                    url,
+                    e);
 
         } catch (Exception e) {
             log.error("Unexpected error while fetching pull requests. url={}", url, e);

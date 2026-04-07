@@ -18,9 +18,9 @@ import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.data.domain.PageRequest;
 
 @Service
 @Slf4j
@@ -129,13 +129,12 @@ public class OrmLinkService implements LinkService {
         List<Link> filteredLinks = pageResult.getContent();
         if (tag != null && !tag.isEmpty()) {
             filteredLinks = filteredLinks.stream()
-                .filter(link -> link.getTags() != null
-                    && link.getTags().stream().anyMatch(t -> t.getTag().equals(tag)))
-                .toList();
+                    .filter(link -> link.getTags() != null
+                            && link.getTags().stream().anyMatch(t -> t.getTag().equals(tag)))
+                    .toList();
         }
-        List<LinkResponse> responses = filteredLinks.stream()
-            .map(this::toResponse)
-            .toList();
+        List<LinkResponse> responses =
+                filteredLinks.stream().map(this::toResponse).toList();
         ListLink result = new ListLink(chatId, responses);
         result.setTotalElements(pageResult.getTotalElements());
         result.setTotalPages(pageResult.getTotalPages());

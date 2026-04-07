@@ -42,11 +42,11 @@ public class ScrapperClient implements ScrapperApi {
     @Override
     public ListLink getLinks(Long chatId, String tag, int page, int size) {
         String url = UriComponentsBuilder.fromUriString(baseUrl + "/links")
-            .queryParam("page", page)
-            .queryParam("size", size)
-            .queryParamIfPresent("tag", java.util.Optional.ofNullable(tag))
-            .build()
-            .toUriString();
+                .queryParam("page", page)
+                .queryParam("size", size)
+                .queryParamIfPresent("tag", java.util.Optional.ofNullable(tag))
+                .build()
+                .toUriString();
         HttpHeaders headers = new HttpHeaders();
         headers.set("Tg-Chat-Id", String.valueOf(chatId));
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -55,12 +55,7 @@ public class ScrapperClient implements ScrapperApi {
 
         log.info("Запрос ссылок: GET {}", url);
 
-        ResponseEntity<ListLink> response = restTemplate.exchange(
-            url,
-            HttpMethod.GET,
-            entity,
-            ListLink.class
-        );
+        ResponseEntity<ListLink> response = restTemplate.exchange(url, HttpMethod.GET, entity, ListLink.class);
 
         return response.getBody();
     }
@@ -77,12 +72,7 @@ public class ScrapperClient implements ScrapperApi {
 
         log.info("Добавлена ссылка: POST {}", url);
 
-        ResponseEntity<AddLink> response = restTemplate.exchange(
-            url,
-            HttpMethod.POST,
-            entity,
-            AddLink.class
-        );
+        ResponseEntity<AddLink> response = restTemplate.exchange(url, HttpMethod.POST, entity, AddLink.class);
 
         return response.getBody();
     }
@@ -99,11 +89,6 @@ public class ScrapperClient implements ScrapperApi {
 
         log.info("Удалена ссылка: DELETE {}", url);
 
-        restTemplate.exchange(
-            url,
-            HttpMethod.DELETE,
-            entity,
-            Void.class
-        );
+        restTemplate.exchange(url, HttpMethod.DELETE, entity, Void.class);
     }
 }
