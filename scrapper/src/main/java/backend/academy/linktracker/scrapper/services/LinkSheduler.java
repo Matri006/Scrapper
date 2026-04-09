@@ -155,7 +155,7 @@ public class LinkSheduler {
             return;
         }
 
-        UpdateDetails details = updateDetails.get();
+        UpdateDetails details = updateDetails.orElseThrow();
 
         linkService.updateLastUpdated(link.getId(), details.getCreatedAt());
 
