@@ -5,7 +5,7 @@ import backend.academy.linktracker.scrapper.dto.UpdateDetails;
 import backend.academy.linktracker.scrapper.entity.Link;
 import backend.academy.linktracker.scrapper.formatter.UpdateMessageFormatter;
 import backend.academy.linktracker.scrapper.services.interfaces.LinkService;
-import backend.academy.linktracker.scrapper.services.interfaces.MessageSender;
+import backend.academy.linktracker.scrapper.services.senders.MessageSender;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import java.util.*;

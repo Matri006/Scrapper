@@ -1,4 +1,4 @@
-package backend.academy.linktracker.scrapper.services.interfaces;
+package backend.academy.linktracker.scrapper.services.senders;
 
 import backend.academy.linktracker.scrapper.dto.LinkUpdate;
 

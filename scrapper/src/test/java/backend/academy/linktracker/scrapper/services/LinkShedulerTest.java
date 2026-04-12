@@ -10,7 +10,7 @@ import backend.academy.linktracker.scrapper.entity.Link;
 import backend.academy.linktracker.scrapper.entity.Tag;
 import backend.academy.linktracker.scrapper.formatter.UpdateMessageFormatter;
 import backend.academy.linktracker.scrapper.services.interfaces.LinkService;
-import backend.academy.linktracker.scrapper.services.interfaces.MessageSender;
+import backend.academy.linktracker.scrapper.services.senders.MessageSender;
 import java.lang.reflect.Field;
 import java.time.LocalDateTime;
 import java.util.List;

@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.util.List;
 
 @NoArgsConstructor
 @AllArgsConstructor
@@ -13,5 +14,5 @@ public class LinkUpdate {
     private Long id;
     private String url;
     private String description;
-    private Long chatId;
+    private List<Long> chatIds;
 }
