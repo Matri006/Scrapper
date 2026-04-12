@@ -15,7 +15,21 @@ spring:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
       ddl-auto: update
-
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+    properties:
+      schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8085}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+      acks: all
+      retries: 3
+      compression-type: snappy
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+        delivery.timeout.ms: 120000
+        request.timeout.ms: 30000
 
 app:
   stackoverflow:
@@ -26,6 +40,23 @@ app:
   bot:
     base-url: ${BOT_BASE_URL:http://localhost:8080}
   access-type: ORM
+  notification:
+    transport: ${NOTIFICATION_TRANSPORT:kafka}
+  kafka:
+    topics:
+      link-updates: link-updates
+      dlq: link-updates-dlq
+    producer:
+      batch-size: 16384
+      linger-ms: 10
+      buffer-memory: 33554432
+  outbox:
+    enabled: ${OUTBOX_ENABLED:true}
+    publish-interval-ms: ${OUTBOX_PUBLISH_INTERVAL:5000}
+    batch-size: ${OUTBOX_BATCH_SIZE:100}
+    max-retries: ${OUTBOX_MAX_RETRIES:5}
+    cleanup-interval-ms: 86400000
+    cleanup-older-than-days: 7
   scrapper:
     batch:
       size: 200

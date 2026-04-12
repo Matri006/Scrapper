@@ -4,6 +4,33 @@ server:
 spring:
   application:
     name: bot
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+    properties:
+      schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8085}
+      specific.avro.reader: true
+    consumer:
+      group-id: bot-consumer-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 10
+      properties:
+        spring.json.trusted.packages: "*"
+    listener:
+      ack-mode: manual_immediate
+      concurrency: 3
+      missing-topics-fatal: false
+    retry:
+      topic:
+        name: link-updates-retry
+        attempts: 3
+        backoff:
+          initial-interval: 1000
+          multiplier: 2.0
+          max-interval: 10000
+
 
 scrapper:
   base-url: http://localhost:8081
@@ -14,6 +41,17 @@ app:
     token: ${TELEGRAM_BOT_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
     update-listener-sleep: 1s
     debug: false
+  notification:
+    transport: ${NOTIFICATION_TRANSPORT:kafka}
+  kafka:
+    topics:
+      link-updates: link-updates
+      dlq: link-updates-dlq
+      retry: link-updates-retry
+    consumer:
+      max-retry-attempts: ${KAFKA_MAX_RETRY_ATTEMPTS:3}
+      retry-backoff-ms: ${KAFKA_RETRY_BACKOFF_MS:1000}
+      dlq-enabled: true
 
 grpc:
   server:

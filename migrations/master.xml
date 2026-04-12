@@ -7,7 +7,12 @@
                  relativeToChangelogFile="true"/>
     </changeSet>
     <changeSet id="2" author="maria">
-        <sqlFile path="002-add-indexes.sql"
+        <sqlFile path="002_add_indexes.sql"
+                 relativeToChangelogFile="true"/>
+    </changeSet>
+
+    <changeSet id="3" author="maria">
+        <sqlFile path="003_add_outbox_tables.sql"
                  relativeToChangelogFile="true"/>
     </changeSet>
 
