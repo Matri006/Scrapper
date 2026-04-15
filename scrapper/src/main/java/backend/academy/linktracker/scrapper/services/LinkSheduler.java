@@ -1,6 +1,6 @@
 package backend.academy.linktracker.scrapper.services;
 
-import backend.academy.linktracker.scrapper.dto.LinkUpdate;
+import backend.academy.dto.requests.LinkUpdate;
 import backend.academy.linktracker.scrapper.dto.UpdateDetails;
 import backend.academy.linktracker.scrapper.entity.Link;
 import backend.academy.linktracker.scrapper.formatter.UpdateMessageFormatter;
@@ -161,7 +161,7 @@ public class LinkSheduler {
 
         String message = messageFormatter.format(details);
 
-        messageSender.send(new LinkUpdate(link.getId(), link.getUrl(), message, details.getChatId()));
+        messageSender.send(new LinkUpdate(link.getId(), link.getUrl(), message, List.of(details.getChatId()))); // todo посмотреть логику обработки ссылок
     }
 
     private void sendFailedLinks(Map<Long, List<String>> failedLinksByChat) {
@@ -171,7 +171,7 @@ public class LinkSheduler {
             String message = "Не удалось обработать ссылки:\n\n"
                     + links.stream().map(l -> "• " + l).collect(Collectors.joining("\n"));
 
-            messageSender.send(new LinkUpdate(null, null, message, chatId));
+            messageSender.send(new LinkUpdate(null, null, message, List.of(chatId))); // todo Посмотреть логику обработки ссылок
         });
     }
 }

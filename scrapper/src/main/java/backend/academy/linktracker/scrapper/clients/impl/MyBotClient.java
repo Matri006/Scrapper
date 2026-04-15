@@ -1,7 +1,7 @@
 package backend.academy.linktracker.scrapper.clients.impl;
 
+import backend.academy.dto.requests.LinkUpdate;
 import backend.academy.linktracker.scrapper.clients.BotClient;
-import backend.academy.linktracker.scrapper.dto.LinkUpdate;
 import backend.academy.linktracker.scrapper.properties.BotProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -26,7 +26,7 @@ public class MyBotClient implements BotClient {
                 .addKeyValue("url", url)
                 .addKeyValue("linkId", update.getId())
                 .addKeyValue("linkUrl", update.getUrl())
-                .addKeyValue("chatId", update.getChatId())
+                .addKeyValue("chatId", update.getChatIds())
                 .log("Отправка уведомления в бот");
 
         try {

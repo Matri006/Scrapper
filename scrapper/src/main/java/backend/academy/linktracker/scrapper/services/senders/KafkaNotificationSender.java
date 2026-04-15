@@ -1,6 +1,6 @@
 package backend.academy.linktracker.scrapper.services.senders;
 
-import backend.academy.linktracker.scrapper.dto.LinkUpdate;
+import backend.academy.dto.requests.LinkUpdate;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;

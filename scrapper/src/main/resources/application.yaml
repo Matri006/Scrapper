@@ -21,7 +21,7 @@ spring:
       schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8085}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+#      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
       acks: all
       retries: 3
       compression-type: snappy

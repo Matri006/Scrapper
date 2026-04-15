@@ -3,7 +3,7 @@ package backend.academy.linktracker.scrapper.services;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-import backend.academy.linktracker.scrapper.dto.LinkUpdate;
+import backend.academy.dto.requests.LinkUpdate;
 import backend.academy.linktracker.scrapper.dto.UpdateDetails;
 import backend.academy.linktracker.scrapper.entity.Chat;
 import backend.academy.linktracker.scrapper.entity.Link;
@@ -150,7 +150,7 @@ class LinkShedulerTest {
         verify(messageSender)
                 .send(argThat(update -> update.getDescription().contains("Не удалось обработать ссылки")
                         && update.getDescription().contains(link.getUrl())
-                        && update.getChatId().equals(link.getChat().getId())));
+                        && update.getChatIds().equals(link.getChat().getId())));
     }
 
     @Test
@@ -254,6 +254,6 @@ class LinkShedulerTest {
         verify(messageSender)
                 .send(argThat(update -> update.getDescription().equals("formatted")
                         && update.getUrl().equals(testLink.getUrl())
-                        && update.getChatId().equals(testChat.getId())));
+                        && update.getChatIds().equals(testChat.getId())));
     }
 }

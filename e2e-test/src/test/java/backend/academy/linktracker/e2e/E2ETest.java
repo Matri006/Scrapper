@@ -2,8 +2,6 @@ package backend.academy.linktracker.e2e;
 
 import backend.academy.dto.requests.AddLink;
 import backend.academy.dto.requests.RemoveLink;
-import backend.academy.dto.requests.UpdateLink;
-import backend.academy.dto.responses.LinkResponse;
 import backend.academy.dto.responses.ListLink;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
