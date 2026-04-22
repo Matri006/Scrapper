@@ -10,15 +10,15 @@ spring:
       schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8085}
       specific.avro.reader: true
     consumer:
-      group-id: bot-consumer-group
+      group-id: bot-group
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      #раскомментировать когда будет avro первую строку и закомментировать вторую
-#      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
-      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
       auto-offset-reset: earliest
       enable-auto-commit: false
       max-poll-records: 10
       properties:
+        schema.registry.url: http://localhost:8085
+        specific.avro.reader: false
         spring.json.trusted.packages: "*"
     listener:
       ack-mode: manual_immediate

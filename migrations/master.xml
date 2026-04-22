@@ -16,4 +16,22 @@
                  relativeToChangelogFile="true"/>
     </changeSet>
 
+    <changeSet id="create-outbox" author="you">
+        <createTable tableName="outbox_event">
+            <column name="id" type="BIGSERIAL">
+                <constraints primaryKey="true"/>
+            </column>
+
+            <column name="topic" type="VARCHAR(255)"/>
+
+            <column name="payload" type="TEXT"/>
+
+            <column name="status" type="VARCHAR(20)"/>
+
+            <column name="retries" type="INT" defaultValueNumeric="0"/>
+
+            <column name="created_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
 </databaseChangeLog>

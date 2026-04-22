@@ -4,10 +4,12 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.kafka.annotation.EnableKafka;
+import org.springframework.kafka.annotation.EnableKafkaRetryTopic;
 
 @SpringBootApplication
 @ConfigurationPropertiesScan
 @EnableKafka
+@EnableKafkaRetryTopic
 public class BotApplication {
 
     public static void main(String[] args) {
