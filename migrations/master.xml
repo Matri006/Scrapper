@@ -34,4 +34,8 @@
         </createTable>
     </changeSet>
 
+    <changeSet id="outbox-payload-to-bytea" author="you">
+        <modifyDataType tableName="outbox_event" columnName="payload" newDataType="BYTEA"/>
+    </changeSet>
+
 </databaseChangeLog>

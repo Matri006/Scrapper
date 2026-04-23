@@ -30,8 +30,8 @@ public class OutboxEvent {
 
     private String topic;
 
-    @Column(columnDefinition = "TEXT")
-    private String payload;
+    @Column(columnDefinition = "BYTEA")
+    private byte[] payload;
 
     @Enumerated(EnumType.STRING)
     private Status status;
