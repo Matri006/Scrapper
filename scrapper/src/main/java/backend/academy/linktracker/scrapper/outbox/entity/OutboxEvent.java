@@ -3,6 +3,8 @@ package backend.academy.linktracker.scrapper.outbox.entity;
 import backend.academy.linktracker.scrapper.outbox.enums.Status;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -31,6 +33,7 @@ public class OutboxEvent {
     @Column(columnDefinition = "TEXT")
     private String payload;
 
+    @Enumerated(EnumType.STRING)
     private Status status;
 
     private Integer retries;

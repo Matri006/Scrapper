@@ -14,7 +14,6 @@ import java.time.LocalDateTime;
 
 @Service
 @ConditionalOnProperty(name = "app.notification.transport", havingValue = "kafka")
-@ConditionalOnProperty(name = "app.kafka.mode", havingValue = "outbox")
 @RequiredArgsConstructor
 public class OutboxWriter implements MessageSender {
     private final OutboxRepository repository;
