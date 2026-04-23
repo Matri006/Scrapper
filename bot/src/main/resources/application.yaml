@@ -18,7 +18,7 @@ spring:
       max-poll-records: 10
       properties:
         schema.registry.url: http://localhost:8085
-        specific.avro.reader: false
+        specific.avro.reader: true
         spring.json.trusted.packages: "*"
     listener:
       ack-mode: manual_immediate

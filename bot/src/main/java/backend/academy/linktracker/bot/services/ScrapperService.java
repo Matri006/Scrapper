@@ -16,10 +16,7 @@ public class ScrapperService {
     private final ScrapperClient scrapperClient;
 
     public void registerChat(Long chatId) {
-        log.atInfo()
-                .setMessage("Зарегистрирован чат")
-                .addKeyValue("chatId", chatId)
-                .log();
+        log.info("Зарегистрирован чат c chatId={}", chatId);
         scrapperClient.registerChat(chatId);
     }
 
