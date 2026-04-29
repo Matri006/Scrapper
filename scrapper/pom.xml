@@ -23,6 +23,13 @@
 
     <dependencies>
         <dependency>
+            <groupId>com.redis</groupId>
+            <artifactId>testcontainers-redis</artifactId>
+            <version>2.2.4</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
             <groupId>backend.academy.link-tracker</groupId>
             <artifactId>shared</artifactId>
             <version>0.0.1</version>

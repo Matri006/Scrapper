@@ -21,15 +21,11 @@ import java.util.List;
 public class CachedLinkService implements LinkService {
     private final LinkService proxyService;
     private final ListCacheService cacheService;
-    private final ObjectMapper objectMapper;
-    private final RedisTemplate<String, String> redisTemplate;
     private final CachedUtils cachedUtils;
 
-    public CachedLinkService(LinkService proxyService, ListCacheService cacheService, ObjectMapper objectMapper, RedisTemplate<String, String> redisTemplate, CachedUtils cachedUtils) {
+    public CachedLinkService(LinkService proxyService, ListCacheService cacheService, CachedUtils cachedUtils) {
         this.proxyService = proxyService;
         this.cacheService = cacheService;
-        this.objectMapper = objectMapper;
-        this.redisTemplate = redisTemplate;
         this.cachedUtils = cachedUtils;
     }
 
@@ -83,7 +79,9 @@ public class CachedLinkService implements LinkService {
             .orElseGet(() -> {
                 ListLink response = proxyService.getLinks(chatId, tag, page, size);
 
-                cacheService.put(key, cachedUtils.serialize(response));
+                String json = cachedUtils.serialize(response);
+
+                cacheService.put(key, json);
 
                 return response;
             });
