@@ -98,5 +98,25 @@ services:
       SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: PLAINTEXT://kafka1:29092,PLAINTEXT://kafka2:29092,PLAINTEXT://kafka3:29092
       SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8085
     restart: unless-stopped
+  valkey-node-1:
+    image: valkey/valkey:latest
+    container_name: valkey-node-1
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  valkey-node-2:
+    image: valkey/valkey:latest
+    container_name: valkey-node-2
+    ports:
+      - "6381:6379"
+    restart: unless-stopped
+
+  valkey-node-3:
+    image: valkey/valkey:latest
+    container_name: valkey-node-3
+    ports:
+      - "6382:6379"
+    restart: unless-stopped
 volumes:
   postgres_data:

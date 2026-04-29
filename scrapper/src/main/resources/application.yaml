@@ -30,7 +30,10 @@ spring:
         max.in.flight.requests.per.connection: 5
         delivery.timeout.ms: 120000
         request.timeout.ms: 30000
-
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6380
 app:
   stackoverflow:
     key: ${STACKOVERFLOW_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
@@ -65,3 +68,5 @@ app:
       interval: 60000
     threads:
       count: 4
+valkey:
+  ttl: 300s
