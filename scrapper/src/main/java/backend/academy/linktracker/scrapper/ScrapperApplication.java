@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-@SpringBootApplication
+@SpringBootApplication(exclude = {org.redisson.spring.starter.RedissonAutoConfigurationV2.class})
 @ConfigurationPropertiesScan
 @EnableScheduling
 public class ScrapperApplication {

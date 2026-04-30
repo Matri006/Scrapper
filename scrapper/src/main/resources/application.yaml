@@ -32,8 +32,9 @@ spring:
         request.timeout.ms: 30000
   data:
     redis:
-      host: 127.0.0.1
-      port: 6380
+      cluster:
+        nodes: "127.0.0.1:6379,127.0.0.1:6381,127.0.0.1:6382"
+        ttl-minutes: 10
 app:
   stackoverflow:
     key: ${STACKOVERFLOW_KEY} # Use env variable. DO NOT KEEP TOKEN HERE

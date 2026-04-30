@@ -100,23 +100,56 @@ services:
     restart: unless-stopped
   valkey-node-1:
     image: valkey/valkey:latest
-    container_name: valkey-node-1
     ports:
       - "6379:6379"
-    restart: unless-stopped
+      - "16379:16379"
+    command: >
+      valkey-server --cluster-enabled yes
+      --cluster-config-file nodes.conf
+      --cluster-node-timeout 5000
+      --cluster-announce-ip 127.0.0.1
+      --cluster-announce-port 6379
+      --cluster-announce-bus-port 16379
 
   valkey-node-2:
     image: valkey/valkey:latest
-    container_name: valkey-node-2
     ports:
       - "6381:6379"
-    restart: unless-stopped
+      - "16381:16379"
+    command: >
+      valkey-server --cluster-enabled yes
+      --cluster-config-file nodes.conf
+      --cluster-node-timeout 5000
+      --cluster-announce-ip 127.0.0.1
+      --cluster-announce-port 6381
+      --cluster-announce-bus-port 16381
 
   valkey-node-3:
     image: valkey/valkey:latest
-    container_name: valkey-node-3
     ports:
       - "6382:6379"
-    restart: unless-stopped
+      - "16382:16379"
+    command: >
+      valkey-server --cluster-enabled yes
+      --cluster-config-file nodes.conf
+      --cluster-node-timeout 5000
+      --cluster-announce-ip 127.0.0.1
+      --cluster-announce-port 6382
+      --cluster-announce-bus-port 16382
+
+  valkey-cluster-init:
+    image: valkey/valkey:latest
+    command: >
+        sh -c "sleep 5 &&
+        echo 'yes' | valkey-cli --cluster create
+        valkey-node-1:6379
+        valkey-node-2:6379
+        valkey-node-3:6379
+        --cluster-replicas 0"
+    depends_on:
+      - valkey-node-1
+      - valkey-node-2
+      - valkey-node-3
+
 volumes:
   postgres_data:

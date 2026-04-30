@@ -1,33 +1,55 @@
 package backend.academy.linktracker.scrapper.services.cache;
 
+
 import backend.academy.dto.requests.AddLink;
 import backend.academy.dto.requests.RemoveLink;
 import backend.academy.dto.responses.ListLink;
 import backend.academy.linktracker.scrapper.entity.Link;
-import backend.academy.linktracker.scrapper.redis.interfaces.ListCacheService;
 import backend.academy.linktracker.scrapper.services.interfaces.LinkService;
 import backend.academy.linktracker.scrapper.services.utils.CachedUtils;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import org.redisson.api.LocalCachedMapOptions;
+import org.redisson.api.RLocalCachedMap;
+import org.redisson.api.RedissonClient;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 @Service
 @Primary
 public class CachedLinkService implements LinkService {
     private final LinkService proxyService;
-    private final ListCacheService cacheService;
     private final CachedUtils cachedUtils;
+    private final RedissonClient redissonClient;
 
-    public CachedLinkService(LinkService proxyService, ListCacheService cacheService, CachedUtils cachedUtils) {
+    private RLocalCachedMap<String, String> cache;
+
+    public CachedLinkService(LinkService proxyService, CachedUtils cachedUtils, RedissonClient redissonClient) {
         this.proxyService = proxyService;
-        this.cacheService = cacheService;
         this.cachedUtils = cachedUtils;
+        this.redissonClient = redissonClient;
     }
+
+    @Value("${spring.data.redis.cluster.ttl-minutes}")
+    private int ttlMinutes;
+
+    private RLocalCachedMap<String, String> getCache() {
+        if (cache == null) {
+            LocalCachedMapOptions<String, String> options = LocalCachedMapOptions.<String, String>defaults()
+                .cacheSize(1000)
+                .evictionPolicy(LocalCachedMapOptions.EvictionPolicy.LRU)
+                .syncStrategy(LocalCachedMapOptions.SyncStrategy.NONE)
+                .timeToLive(ttlMinutes, TimeUnit.MINUTES);
+
+            cache = redissonClient.getLocalCachedMap("links-cache", options);
+        }
+        return cache;
+    }
+
 
     @Override
     public ListLink getLinks(Long chatId, String tag) {
@@ -37,17 +59,14 @@ public class CachedLinkService implements LinkService {
     @Override
     public AddLink addLink(Long chatId, AddLink request) {
         AddLink result = proxyService.addLink(chatId, request);
-
-        cacheService.evictAll(chatId);
-
+        bumpVersion(chatId);
         return result;
     }
 
     @Override
     public void removeLink(Long chatId, RemoveLink request) {
         proxyService.removeLink(chatId, request);
-
-        cacheService.evictAll(chatId);
+        bumpVersion(chatId);
     }
 
     @Override
@@ -72,18 +91,29 @@ public class CachedLinkService implements LinkService {
 
     @Override
     public ListLink getLinks(Long chatId, String tag, int page, int size) {
-        String key = "tg-chat-id:" + chatId + ":" + tag + ":" + page + ":" + size;
+        long currentVersion = version(chatId);
+        String key = String.format(
+            "links:%d:v%d:%s:%d:%d",
+            chatId, currentVersion, tag, page, size
+        );
 
-        return cacheService.get(key)
-            .map(cachedUtils::deserialize)
-            .orElseGet(() -> {
-                ListLink response = proxyService.getLinks(chatId, tag, page, size);
+        String cachedValue = getCache().get(key);
+        if (cachedValue != null) {
+            return cachedUtils.deserialize(cachedValue);
+        }
 
-                String json = cachedUtils.serialize(response);
+        ListLink response = proxyService.getLinks(chatId, tag, page, size);
+        cache.put(key, cachedUtils.serialize(response));
+        return response;
+    }
+    private long version(Long chatId) {
+        String v = getCache().get("version:" + chatId);
+        return v == null ? 0L : Long.parseLong(v);
+    }
 
-                cacheService.put(key, json);
-
-                return response;
-            });
+    private void bumpVersion(Long chatId) {
+        String key = "version:" + chatId;
+        long newVersion = version(chatId) + 1;
+        getCache().put(key, String.valueOf(newVersion));
     }
 }
