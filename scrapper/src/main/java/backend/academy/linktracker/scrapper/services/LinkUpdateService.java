@@ -1,6 +1,7 @@
 package backend.academy.linktracker.scrapper.services;
 
 import backend.academy.linktracker.scrapper.clients.GitHabClient;
+import backend.academy.linktracker.scrapper.clients.ResilientGitHubClient;
 import backend.academy.linktracker.scrapper.clients.StackOverflowClient;
 import backend.academy.linktracker.scrapper.dto.GitHubResponse;
 import backend.academy.linktracker.scrapper.dto.Item;
@@ -24,7 +25,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 @Slf4j
 public class LinkUpdateService {
-    private final GitHabClient gitHabClient;
+    private final ResilientGitHubClient gitHabClient;
     private final StackOverflowClient stackOverflowClient;
 
     private static final Pattern GITHUB_PATTERN = Pattern.compile("github\\.com/([^/]+)/([^/]+)");

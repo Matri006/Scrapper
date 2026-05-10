@@ -34,7 +34,8 @@ public class CachedLinkService implements LinkService {
         this.redissonClient = redissonClient;
     }
 
-    @Value("${spring.data.redis.cluster.ttl-minutes}")
+//    @Value("${spring.data.redis.cluster.ttl-minutes}")
+    @Value("${valkey.ttl:300}")
     private int ttlMinutes;
 
     private RLocalCachedMap<String, String> getCache() {

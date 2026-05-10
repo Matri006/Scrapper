@@ -38,6 +38,9 @@ scrapper:
   base-url: http://localhost:8081
 
 app:
+  rate-limit:
+    capacity: 20
+    refill-interval: 1
   telegram:
     url: https://api.telegram.org/bot
     token: ${TELEGRAM_BOT_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
@@ -58,3 +61,26 @@ app:
 grpc:
   server:
     port: 9090
+
+resilience4j:
+  retry:
+    instances:
+      scrapper-client:
+        max-attempts: 3
+        wait-duration: 1s
+        retry-exceptions:
+          - org.springframework.web.client.RestClientException
+          - java.io.IOException
+          - java.net.ConnectException
+  circuitbreaker:
+    instances:
+      scrapper-client:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+rest-template:
+  connect-timeout: 3000
+  read-timeout: 5000

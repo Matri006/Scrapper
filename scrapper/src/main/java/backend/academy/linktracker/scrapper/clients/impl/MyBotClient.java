@@ -14,7 +14,7 @@ public class MyBotClient implements BotClient {
     private final RestClient restClient;
     private final BotProperties botProperties;
 
-    public MyBotClient(@Qualifier("gitHubRestClient") RestClient restClient, BotProperties properties) {
+    public MyBotClient(@Qualifier("botRestClient") RestClient restClient, BotProperties properties) {
         this.restClient = restClient;
         this.botProperties = properties;
     }

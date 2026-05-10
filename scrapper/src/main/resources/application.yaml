@@ -32,10 +32,16 @@ spring:
         request.timeout.ms: 30000
   data:
     redis:
-      cluster:
-        nodes: "127.0.0.1:6379,127.0.0.1:6381,127.0.0.1:6382"
-        ttl-minutes: 10
+      host: localhost
+      port: 6379
+#    redis:
+#      cluster:
+#        nodes: "127.0.0.1:6379,127.0.0.1:6381,127.0.0.1:6382"
+#        ttl-minutes: 10
 app:
+  rate-limit:
+    capacity: 10
+    refill-interval: 1
   stackoverflow:
     key: ${STACKOVERFLOW_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
     access-token: ${STACKOVERFLOW_ACCESS_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
@@ -63,6 +69,7 @@ app:
     cleanup-interval-ms: 86400000
     cleanup-older-than-days: 7
   scrapper:
+    timeout: 5000
     batch:
       size: 200
     sheduler:
@@ -70,4 +77,46 @@ app:
     threads:
       count: 4
 valkey:
-  ttl: 300s
+  ttl: 300
+
+resilience4j:
+  retry:
+    instances:
+      github:
+        max-attempts: 3
+        wait-duration: 1s
+        retry-exceptions:
+          - org.springframework.web.client.RestClientException
+          - java.io.IOException
+          - java.net.SocketTimeoutException
+      stackoverflow:
+        max-attempts: 2
+        wait-duration: 500ms
+        retry-exceptions:
+          - org.springframework.web.client.RestClientException
+          - java.net.SocketTimeoutException
+
+  circuitbreaker:
+    instances:
+      github:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+      stackoverflow:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+      bot:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+rest-client:
+  connect-timeout: 5000
+  read-timeout: 5000

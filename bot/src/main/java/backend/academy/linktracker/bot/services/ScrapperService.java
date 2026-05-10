@@ -3,6 +3,7 @@ package backend.academy.linktracker.bot.services;
 import backend.academy.dto.requests.AddLink;
 import backend.academy.dto.requests.RemoveLink;
 import backend.academy.dto.responses.ListLink;
+import backend.academy.linktracker.bot.clients.ResilientScrapperClient;
 import backend.academy.linktracker.bot.clients.ScrapperClient;
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -13,7 +14,7 @@ import org.springframework.stereotype.Service;
 @AllArgsConstructor
 @Slf4j
 public class ScrapperService {
-    private final ScrapperClient scrapperClient;
+    private final ResilientScrapperClient scrapperClient;
 
     public void registerChat(Long chatId) {
         log.info("Зарегистрирован чат c chatId={}", chatId);
