@@ -4,3 +4,45 @@ server:
 spring:
   application:
     name: ai-agent
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    consumer:
+      group-id: ai-agent
+      auto-offset-reset: earliest
+
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+
+      properties:
+        schema.registry.url: http://localhost:8085
+        specific.avro.reader: true
+        spring.json.trusted.packages: "*"
+        spring.json.type.mapping: LinkUpdateEvent:backend.academy.kafka.LinkUpdateEvent
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+
+      properties:
+        schema.registry.url: http://localhost:8085
+
+app:
+  filtering:
+    stop-words:
+      - spam
+      - ads
+      - crypto
+    excluded-authors:
+      - test-author
+      - bad-author
+      - spam-user
+    min-length: 10
+  summarization:
+    threshold: 100
+logging:
+  level:
+    com.example.aiagent: DEBUG
+    org.apache.kafka: WARN

@@ -22,7 +22,7 @@ public class LinkUpdateConsumer {
         backOff = @BackOff(delay = 2000), // todo сделать через конфиг
         topicSuffixingStrategy = TopicSuffixingStrategy.SUFFIX_WITH_INDEX_VALUE
     )
-    @KafkaListener(topics = "link-updates", groupId = "bot-group")
+    @KafkaListener(topics = "link.processed-updates")
     public void consume(LinkUpdateEvent event){
         log.info("Получено Avro сообщение: {}", event);
         for(Long chatId : event.getChatIds()){

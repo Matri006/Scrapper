@@ -15,6 +15,7 @@ public class LinkUpdate {
     private Long id;
     private String url;
     private String description;
+    private String author;
+    private String priority;
     private List<Long> chatIds;
-
 }

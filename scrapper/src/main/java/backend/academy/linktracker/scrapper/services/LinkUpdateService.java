@@ -138,7 +138,7 @@ public class LinkUpdateService {
                 .map(answer -> new UpdateDetails(
                         Type.ANSWER,
                         "Ответ от пользователя " + answer.getOwner(),
-                        answer.getOwner(),
+                        answer.getOwner().getDisplayName(),
                         convertEpochToLocalDateTime(answer.getCreationDate()),
                         answer.getBody(),
                         link.getChat().getId())));
@@ -155,7 +155,7 @@ public class LinkUpdateService {
                 .map(comment -> new UpdateDetails(
                         Type.COMMENT,
                         "Комментарий от " + comment.getOwner(),
-                        comment.getOwner(),
+                        comment.getOwner().getDisplayName(),
                         convertEpochToLocalDateTime(comment.getCreationDate()),
                         comment.getBody(),
                         link.getChat().getId())));

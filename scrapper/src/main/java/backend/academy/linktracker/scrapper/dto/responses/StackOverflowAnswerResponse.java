@@ -8,7 +8,7 @@ import lombok.Setter;
 @Setter
 public class StackOverflowAnswerResponse {
     @JsonProperty("owner")
-    private String owner;
+    private StackOverFlowOwnerResponse owner;
 
     @JsonProperty("body")
     private String body;

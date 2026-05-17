@@ -16,11 +16,21 @@
       "type": "string"
     },
     {
+          "name": "author",
+          "type": "string",
+          "default": ""
+    },
+    {
       "name": "chatIds",
       "type": {
         "type": "array",
         "items": "long"
       }
+    },
+    {
+          "name": "priority",
+          "type": "string",
+          "default": "LOW"
     }
   ]
 }

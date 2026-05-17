@@ -161,7 +161,7 @@ public class LinkSheduler {
 
         String message = messageFormatter.format(details);
 
-        messageSender.send(new LinkUpdate(link.getId(), link.getUrl(), message, List.of(details.getChatId()))); // todo посмотреть логику обработки ссылок
+        messageSender.send(new LinkUpdate(link.getId(), link.getUrl(), message, details.getAuthor(), "LOW", List.of(details.getChatId()))); // todo посмотреть логику обработки ссылок
     }
 
     private void sendFailedLinks(Map<Long, List<String>> failedLinksByChat) {
@@ -171,7 +171,7 @@ public class LinkSheduler {
             String message = "Не удалось обработать ссылки:\n\n"
                     + links.stream().map(l -> "• " + l).collect(Collectors.joining("\n"));
 
-            messageSender.send(new LinkUpdate(null, null, message, List.of(chatId))); // todo Посмотреть логику обработки ссылок
+            messageSender.send(new LinkUpdate(null, null, message, "system", "Low", List.of(chatId))); // todo Посмотреть логику обработки ссылок
         });
     }
 }

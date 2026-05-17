@@ -40,11 +40,13 @@ public class OutboxWriter implements MessageSender {
                 .setId(update.getId())
                 .setUrl(update.getUrl())
                 .setDescription(update.getDescription())
+                .setAuthor(update.getAuthor())
+                .setPriority(update.getPriority())
                 .setChatIds(update.getChatIds())
                 .build();
-            byte[] avroBytes = avroSerializer.serialize("link-updates", avroEvent);
+            byte[] avroBytes = avroSerializer.serialize("link.raw-updates", avroEvent);
             OutboxEvent event = OutboxEvent.builder()
-                .topic("link-updates")
+                .topic("link.raw-updates")
                 .payload(avroBytes)
                 .status(Status.NEW)
                 .retries(0)
