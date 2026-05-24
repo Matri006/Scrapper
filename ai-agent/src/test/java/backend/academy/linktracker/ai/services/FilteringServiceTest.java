@@ -4,12 +4,13 @@ import backend.academy.kafka.LinkUpdateEvent;
 import backend.academy.linktracker.ai.config.AppConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
-public class FilteringServiceTest {
+class FilteringServiceTest {
+
     private FilteringService service;
 
     @BeforeEach
@@ -34,9 +35,7 @@ public class FilteringServiceTest {
                 "good-author"
             );
 
-        boolean result = service.shouldFilter(event);
-
-        assertTrue(result);
+        assertTrue(service.shouldFilter(event));
     }
 
     @Test
@@ -47,9 +46,7 @@ public class FilteringServiceTest {
                 "bad-author"
             );
 
-        boolean result = service.shouldFilter(event);
-
-        assertTrue(result);
+        assertTrue(service.shouldFilter(event));
     }
 
     @Test
@@ -60,9 +57,7 @@ public class FilteringServiceTest {
                 "good-author"
             );
 
-        boolean result = service.shouldFilter(event);
-
-        assertTrue(result);
+        assertTrue(service.shouldFilter(event));
     }
 
     @Test
@@ -73,9 +68,18 @@ public class FilteringServiceTest {
                 "good-author"
             );
 
-        boolean result = service.shouldFilter(event);
+        assertFalse(service.shouldFilter(event));
+    }
 
-        assertFalse(result);
+    @Test
+    void shouldNotFilterPriorityKeywords() {
+        LinkUpdateEvent event =
+            createEvent(
+                "critical security vulnerability fixed",
+                "good-author"
+            );
+
+        assertFalse(service.shouldFilter(event));
     }
 
     private LinkUpdateEvent createEvent(
