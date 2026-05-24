@@ -21,7 +21,8 @@ import static org.mockito.Mockito.when;
 public class UpdateProcessingServiceTest {
     private FilteringService filteringService;
     private SummarizationInterface summarizationService;
-    private ProcessUpdatesKafkaProducer producer;
+    //private ProcessUpdatesKafkaProducer producer;
+    private PrioritizationService prioritizationService;
 
     private UpdateProcessingService service;
 
@@ -29,12 +30,15 @@ public class UpdateProcessingServiceTest {
     void setUp() {
         filteringService = mock(FilteringService.class);
         summarizationService = mock(SummarizationInterface.class);
-        producer = mock(ProcessUpdatesKafkaProducer.class);
+        //producer = mock(ProcessUpdatesKafkaProducer.class);
+        prioritizationService = mock(PrioritizationService.class);
+
 
         service = new UpdateProcessingService(
             filteringService,
             summarizationService,
-            producer
+            //producer,
+            prioritizationService
         );
     }
 

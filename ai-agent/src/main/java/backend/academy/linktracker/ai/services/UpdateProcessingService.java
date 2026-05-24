@@ -1,6 +1,7 @@
 package backend.academy.linktracker.ai.services;
 
 import backend.academy.kafka.LinkUpdateEvent;
+import backend.academy.linktracker.ai.enums.Priority;
 import backend.academy.linktracker.ai.interfaces.SummarizationInterface;
 import backend.academy.linktracker.ai.producers.ProcessUpdatesKafkaProducer;
 import lombok.RequiredArgsConstructor;
@@ -11,7 +12,7 @@ import org.springframework.stereotype.Service;
 public class UpdateProcessingService {
     private final FilteringService filteringService;
     private final SummarizationInterface summarizationService;
-    private final ProcessUpdatesKafkaProducer producer;
+    private final PrioritizationService prioritizationService;
 
     public LinkUpdateEvent process(
         LinkUpdateEvent event
@@ -26,8 +27,12 @@ public class UpdateProcessingService {
                 event.getDescription()
             );
 
+        Priority priority =
+            prioritizationService.determinePriority(processedText);
+
         return LinkUpdateEvent.newBuilder(event)
             .setDescription(processedText)
+            .setPriority(priority.name())
             .build();
     }
 }

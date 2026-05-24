@@ -42,6 +42,21 @@ app:
     min-length: 10
   summarization:
     threshold: 100
+  prioritization:
+    high-keywords:
+      - critical
+      - urgent
+      - breaking
+      - security
+
+    low-keywords:
+      - typo
+      - docs
+      - chore
+      - minor
+
+  grouping:
+    window-ms: 10000
 logging:
   level:
     com.example.aiagent: DEBUG

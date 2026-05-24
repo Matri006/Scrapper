@@ -7,7 +7,6 @@ import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
 import java.util.List;
 
@@ -23,6 +22,12 @@ public class AppConfig {
 
     @NotNull
     private Summarization summarization = new Summarization();
+
+    @NotNull
+    private Prioritization prioritization = new Prioritization();
+
+    @NotNull
+    private Grouping grouping = new Grouping();
 
     @Getter
     @Setter
@@ -40,5 +45,22 @@ public class AppConfig {
     public static class Summarization {
         @Min(1)
         private Integer threshold;
+    }
+
+    @Getter
+    @Setter
+    public static class Prioritization {
+        @NotEmpty
+        private List<String> highKeywords;
+
+        @NotEmpty
+        private List<String> lowKeywords;
+    }
+
+    @Getter
+    @Setter
+    public static class Grouping {
+        @Min(1)
+        private Long windowMs;
     }
 }
